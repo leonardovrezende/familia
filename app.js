@@ -75,17 +75,25 @@ let baseA=1;const enquadrA=(els,max=9)=>{const b=els.reduce((a,e)=>{const q=e.ge
 const livre=()=>innerWidth-(peq()||!PN.classList.contains('on')?0:PN.offsetWidth+16);
 const setores=f=>$$('.g[data-g] .set',GA).filter(e=>{const d=e.parentNode.dataset;return d.g<=geracoes&&(!f||f(d))});
 let geracoes=Math.max(...Object.values(pos).map(p=>p.g));
-// Ramo escolhido no título ('' é a família toda): vale até escolher outro, ver tudo ou ir a alguém de fora dele
-let ramo=lembra('ramo','');const poeRamo=v=>{ramo=v;guarda('ramo',v);titulo()};
+// Ramo escolhido no título ('' é a família toda): vale em todas as abas até escolher outro ou abrir algo de fora dele
+let ramo=lembra('ramo','');const poeRamo=v=>{ramo=v;guarda('ramo',v);filtra()};
 // No primeiro anel, o pai leva aos ramos 0 e 1 e a mãe, aos outros
-const doRamo=(k,v)=>v===''||(pos[k].g==1?(k=='vanderlei')==(v<2):pos[k].ramo==v);
-// Na árvore, o título diz o ramo: o leque esmaece os outros, e a lista os esconde
-const titulo=()=>{const e=$('#marca select'),v=aba=='arvore'?ramo:'';e.value=v;$('#marca span').textContent=v?'Família '+e.selectedOptions[0].text:'Minha família';
- $$('.g[data-q]',GA).forEach(x=>x.classList.toggle('fora',!doRamo(x.dataset.q,v)));
- $$('#lista [data-q]').forEach(x=>x.hidden=!doRamo(x.dataset.q,v));$$('#lista section').forEach(x=>x.hidden=!$('[data-q]:not([hidden])',x))};
+const doRamo=(k,v=ramo)=>v===''||!!pos[k]&&(pos[k].g==1?(k=='vanderlei')==(v<2):pos[k].ramo==v);
+const algum=ks=>ramo===''||ks.some(k=>doRamo(k));
+const DOCDE={};for(const k in pos)for(const d of P[k].docs)(DOCDE[d]??=[]).push(k);
+const docsDoRamo=()=>docs.filter(d=>algum(DOCDE[d]||[]));
+// Ordem de folhear: a do ramo, ou a de todos se o documento aberto é de outro
+const fila=k=>{const d=docsDoRamo();return d.includes(k)?d:docs};
+const CAPDE=H.map(([c])=>[/Rezende/,/Krüger/,/Vitorio/,/Knaak|Ahnert|Queiroz/].flatMap((x,i)=>x.test(c)?[i]:[])),capDoRamo=i=>ramo===''||!CAPDE[i].length||CAPDE[i].includes(+ramo);
+// O leque esmaece os outros ramos; o resto do site os esconde
+function filtra(){const e=$('#marca select');e.value=ramo;$('#marca span').textContent=ramo===''?'Minha família':'Família '+e.selectedOptions[0].text;
+ $$('.g[data-q]',GA).forEach(x=>x.classList.toggle('fora',!doRamo(x.dataset.q)));
+ $$('#lista [data-q]').forEach(x=>x.hidden=!doRamo(x.dataset.q));$$('#lista section').forEach(x=>x.hidden=!$('[data-q]:not([hidden])',x));
+ const ds=new Set(docsDoRamo());$$('#galeria [data-doc],#rol [data-doc]').forEach(x=>x.hidden=!ds.has(x.dataset.doc));
+ poeFatos(lembra('fatos','historias'));H.forEach((_,i)=>{$('#cap'+i).hidden=$$('#trilho button')[i].hidden=!capDoRamo(i)})}
 function cabeA(an){if(modo!='leque')return;baseA=enquadrA(setores())[2];const q=enquadrA(setores(ramo&&(d=>d.g>1&&d.ramo==ramo)));an?pA.vai(...q):pA.set(...q)}
 const abreLeque=()=>{if(modo!='leque'){guarda('modo','leque');poeModo('leque');cabeA()}};
-const naArvore=k=>{if(ramo&&(pos[k].g<2||pos[k].ramo!=ramo))poeRamo('');abreLeque();if(pos[k].g>geracoes)poeGer(7);const e=$(`.g[data-k=${k}] .set`,GA);if(e)pA.vai(...enquadrA([e],baseA*2.4))};
+const naArvore=k=>{if(!doRamo(k))poeRamo('');abreLeque();if(pos[k].g>geracoes)poeGer(7);const e=$(`.g[data-k=${k}] .set`,GA);if(e)pA.vai(...enquadrA([e],baseA*2.4))};
 const poeGer=n=>{geracoes=+n;$$('.g[data-g]',GA).forEach(e=>e.style.display=e.dataset.g>geracoes?'none':'');$('#ger select').value=n;$('#ger span').textContent=conta(geracoes,'geração','gerações')};
 const dica=$('#dica');GA.addEventListener('pointermove',e=>{const g=e.target.closest('.g[data-n]');dica.style.opacity=g&&e.pointerType=='mouse'?1:0;if(g){dica.textContent=g.dataset.n;dica.style.left=e.clientX+'px';dica.style.top=e.clientY+'px'}});GA.addEventListener('pointerleave',()=>dica.style.opacity=0);
 // Lista
@@ -93,8 +101,8 @@ const dica=$('#dica');GA.addEventListener('pointermove',e=>{const g=e.target.clo
 let modo=lembra('modo',peq()?'lista':'leque');const poeModo=m=>{modo=m;$('#arvore').classList.toggle('lista',m=='lista');const e=$('#modo select');e.value=m;$('#modo span').textContent=e.selectedOptions[0].text;$('#modo use').setAttribute('href',`#${m}-i`);barras()};
 $('#modo select').onchange=e=>{guarda('modo',e.target.value);poeModo(e.target.value);if(modo=='leque')cabeA()};
 $('#ger select').innerHTML=Array.from({length:geracoes-1},(_,i)=>`<option value="${geracoes-i}">${geracoes-i} gerações</option>`).join('');$('#ger select').onchange=e=>{guarda('geracoes',e.target.value);poeGer(e.target.value);cabeA(1)};
-// O título abre os ramos da família, na forma em que a árvore estiver
-$('#marca select').onchange=e=>{const v=e.target.value;location.hash='arvore';setTimeout(()=>{poeRamo(v);poeGer(7);cabeA(1);$('#lista').scrollTop=0},60)};
+// O título escolhe o ramo sem sair da aba
+$('#marca select').onchange=e=>{const v=e.target.value;if(location.hash.includes('/'))location.hash=aba;setTimeout(()=>{poeRamo(v);if(aba=='arvore'){poeGer(7);cabeA(1)}if(aba=='lugares')vaiMapa(1);for(const q of['#lista','#'+aba])$(q).scrollTop=0},60)};
 
 // Documentos
 $('#galeria').innerHTML=docs.map((k,i)=>`<button class="peca" data-doc="${k}" style="--r:${[-1.2,.7,-.5,1.1,-.8,.4][i%6]}deg"><img src="img/mini/${D[k].f}.jpg" alt=""><span><b>${D[k].t}</b><small>${D[k].d}</small></span></button>`).join('');
@@ -107,9 +115,10 @@ let zg={documentos:1,tempo:1};const zoomG=f=>{const z=zg[aba]=f?Math.min(2.2,Mat
 
 // Tempo
 const semDia=t=>t[1]=='por volta'?'data aproximada':t[1];
-const historias=T.map((t,i)=>`<li><div class="ano">${i&&T[i-1][0]==t[0]?'':t[0]}${t[1]?`<time>${semDia(t)}</time>`:''}</div><div class="fio"></div><div class="img">${t[4]?`<button data-doc="${t[4]}" aria-label="Abrir: ${D[t[4]].t}"><img src="img/trecho/${D[t[4]].f}.jpg" alt=""></button>`:''}</div><div class="tx"><h2>${t[2]}</h2><p>${cita(t[3])}</p>${gente(t[5])}</div></li>`).join('');
-const todos=VIDA.map((t,i)=>`<li class="curto"><div class="ano">${i&&VIDA[i-1][0]==t[0]?'':t[0]}</div><div class="fio"></div><div class="tx"><time>${[semDia(t),t[6]].filter(Boolean).join(' · ')}</time><b>${t[2]}</b><p>${cita(t[3])}</p>${refDoc(t[4])}${gente(t[5])}</div></li>`).join('');
-const poeFatos=v=>{$('#linha').innerHTML=v=='todos'?todos:historias;$('#tempo').scrollTop=0;$$('#fatos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v))};poeFatos(lembra('fatos','historias'));
+const historias=ts=>ts.map((t,i)=>`<li><div class="ano">${i&&ts[i-1][0]==t[0]?'':t[0]}${t[1]?`<time>${semDia(t)}</time>`:''}</div><div class="fio"></div><div class="img">${t[4]?`<button data-doc="${t[4]}" aria-label="Abrir: ${D[t[4]].t}"><img src="img/trecho/${D[t[4]].f}.jpg" alt=""></button>`:''}</div><div class="tx"><h2>${t[2]}</h2><p>${cita(t[3])}</p>${gente(t[5])}</div></li>`).join('');
+const todos=ts=>ts.map((t,i)=>`<li class="curto"><div class="ano">${i&&ts[i-1][0]==t[0]?'':t[0]}</div><div class="fio"></div><div class="tx"><time>${[semDia(t),t[6]].filter(Boolean).join(' · ')}</time><b>${t[2]}</b><p>${cita(t[3])}</p>${refDoc(t[4])}${gente(t[5])}</div></li>`).join('');
+// Ramo com poucas histórias mostra direto todos os fatos dele
+const poeFatos=v=>{const hs=T.filter(t=>algum(t[5])),poucas=hs.length<5;if(poucas)v='todos';$('#linha').innerHTML=v=='todos'?todos(VIDA.filter(t=>algum(t[5]))):historias(hs);$('#tempo').scrollTop=0;$$('#fatos button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v==v);b.disabled=poucas&&b.dataset.v!='todos'})};
 $$('#fatos button').forEach(b=>b.onclick=()=>{guarda('fatos',b.dataset.v);poeFatos(b.dataset.v)});
 
 // Lugares
@@ -120,7 +129,7 @@ GM.innerHTML=`<path class="terra" d="${MAPA.land}"/><path class="rio" d="${MAPA.
 // Fatos de cada lugar: os da vida de cada pessoa que se passam ali, mais os que só o mapa conta
 const ondeFica=t=>(t||'').split(', ').find(n=>L[n]);
 const FATOS=Object.fromEntries(Object.keys(L).map(n=>{const f=VIDA.filter(t=>ondeFica(t[6])==n).flatMap(t=>t[5].filter(abre).map(k=>({k,a:t[0],q:quando(t),t:t[2],l:t[6],d:t[4]})));for(const [a,k,t] of L[n][3])if(!f.some(x=>x.k==k&&(x.a==a||!a)))f.push({k,a:+a||0,q:a,t:t[0].toUpperCase()+t.slice(1),l:n});return[n,f]}));
-let faixa=[0,9999];const noPrazo=f=>faixa[0]==0||f.a>=faixa[0]&&f.a<=faixa[1],doLugar=n=>FATOS[n].filter(noPrazo),quantos=f=>new Set(f.map(x=>x.a+x.t)).size;
+let faixa=[0,9999];const noPrazo=f=>faixa[0]==0||f.a>=faixa[0]&&f.a<=faixa[1],doLugar=n=>FATOS[n].filter(f=>noPrazo(f)&&doRamo(f.k)),quantos=f=>new Set(f.map(x=>x.a+x.t)).size;
 const pin=Object.entries(L).map(([n,l])=>{const b=document.createElement('button');b.className='pino';b.innerHTML=`<i></i><span>${n}</span>`;$('#pinos').append(b);const q={n,b,p:merc(l[0],l[1])};b.onclick=()=>q.junto?.length?pL.vai(...enquadraL([q,...q.junto])):nav('lugar',n);return q});
 // Nomes de regiões, em cinza: [nome, latitude, longitude, aproximação em que aparece, em que some]
 const REGIOES=[['Brasil',-9,-53,0,9],['Groenlândia',70,-41,0,9],['África',8,20,0,5],['América do Norte',43,-100,0,5],['Alemanha',51.3,10.2,4,60],['Polônia',52.3,19.3,4,60],['Holanda',52.3,5.6,9,80],['França',47,2.5,4,40],['Dinamarca',56,9.3,6,60],['Bahia',-13,-41.8,5,60],['Minas Gerais',-18.6,-44.6,5,90],['Rio de Janeiro',-22.2,-42.6,9,90],['Espírito Santo',-19.25,-40.45,9,140],['Pomerânia',53.95,16.6,22,400],['Saxônia',51.05,13.4,18,400]].map(([n,la,lo,de,ate])=>{const b=document.createElement('b');b.className='regiao';b.textContent=n;$('#pinos').prepend(b);return{b,p:merc(la,lo),w:n.length*4.6+6,de,ate}});
@@ -132,8 +141,9 @@ const pL=panzoom($('#lugares .palco'),s=>{GM.setAttribute('transform',`translate
  for(const {q,x,y} of vis){const w=larg(q.n)/2,d=q.r+13,op=[[0,d],[0,-d],[w+q.r+4,0],[-w-q.r-4,0]].find(([a,b])=>x+a-w>4&&x+a+w<pL.el.clientWidth-4&&!rs.some(o=>x+a-w<o[2]&&x+a+w>o[0]&&y+b-9<o[3]&&y+b+9>o[1]));q.b.classList.toggle('mudo',!op);if(op){rs.push([x+op[0]-w,y+op[1]-9,x+op[0]+w,y+op[1]+9]);$('span',q.b).style.transform=`translate(calc(-50% + ${op[0]}px),calc(-50% + ${op[1]}px))`}}
  const z=s.k/baseL;for(const g of REGIOES){const x=g.p[0]*s.k+s.x,y=g.p[1]*s.k+s.y,ve=z>=g.de&&z<g.ate&&!rs.some(o=>x-g.w<o[2]&&x+g.w>o[0]&&y-9<o[3]&&y+9>o[1]);g.b.hidden=!ve;if(ve)g.b.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`}mostra(z)},()=>baseL*.6,()=>baseL*400);
 let baseL=1;const caixa=(a,b,c,d)=>{const e=pL.el,w=e.clientWidth,h=e.clientHeight,[x0,y0]=merc(a,b),[x1,y1]=merc(c,d),m=peq()?[52,150,195]:[60,90,90];const k=Math.min((w-m[0]*2)/(x1-x0),(h-m[1]-m[2])/(y1-y0));return[(w-(x0+x1)*k)/2,m[1]+(h-m[1]-m[2]-(y1-y0)*k)/2-y0*k,k]};
-const enquadraL=qs=>{const X=qs.map(q=>q.p[0]),Y=qs.map(q=>q.p[1]),w=livre(),h=pL.el.clientHeight,x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),k=Math.min(baseL*400,Math.max(pL.k*1.6,Math.min(w*.62/Math.max(1e-6,x1-x0),h*.5/Math.max(1e-6,y1-y0))));return[w/2-(x0+x1)/2*k,h/2-(y0+y1)/2*k,k]};
-function vaiMapa(an){const q=caixa(56,-46,-24,20);baseL=q[2];an?pL.vai(...q):pL.set(...q)}
+const enquadraL=(qs,piso=pL.k*1.6,teto=baseL*400)=>{const X=qs.map(q=>q.p[0]),Y=qs.map(q=>q.p[1]),w=livre(),h=pL.el.clientHeight,x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),k=Math.min(teto,Math.max(piso,Math.min(w*.62/Math.max(1e-6,x1-x0),h*.5/Math.max(1e-6,y1-y0))));return[w/2-(x0+x1)/2*k,h/2-(y0+y1)/2*k,k]};
+// Ramo que só tem lugares no Brasil abre perto deles, sem a rota do navio
+function vaiMapa(an){let q=caixa(56,-46,-24,20);baseL=q[2];const ps=pin.filter(q=>doLugar(q.n).length),perto=ramo!==''&&ps.length&&ps.every(q=>L[q.n][1]<-30);$('.rota',GM).style.display=perto?'none':'';if(perto)q=enquadraL(ps,baseL*1.6,baseL*14);an?pL.vai(...q):pL.set(...q)}
 {const e=$('#anos select');e.innerHTML=['Todos os anos','1800 a 1858','1859 a 1879','1880 a 1909','1910 a 1950'].map(t=>`<option>${t}</option>`).join('');e.onchange=()=>{faixa=(e.value.match(/\d+/g)||[0,9999]).map(Number);$('#anos span').textContent=e.value;pL.set(pL.x,pL.y,pL.k);const n=location.hash.match(/\/lugar\/(.+)/);if(n)lugar(decodeURIComponent(n[1]))}}
 
 // História
@@ -141,7 +151,7 @@ const trata=s=>cita(s).replace(/\[\[(\w+)\|([^\]]+)\]\]/g,(_,k,t)=>`<a data-pess
 $('#texto').innerHTML=`<h1>Minha família</h1><p class="sub">As histórias dos Knaak, dos Krüger, dos Rezende e dos Vitorio, contadas pelos documentos.</p>`+H.map(([c,t,x],i)=>`<section id="cap${i}"><div class="cap">${c}</div><h2>${t}</h2>${x[0]=='-'?`<ul>${x.split('\n').map(l=>`<li>${l.slice(2)}</li>`).join('')}</ul>`:x.split('\n\n').map(p=>{const m=p.match(/^\{\{(\w+)\|(.+)\}\}$/);return m?`<figure><button data-doc="${m[1]}" aria-label="Abrir: ${D[m[1]].t}"><img src="img/trecho/${D[m[1]].f}.jpg" alt=""></button><figcaption>${m[2]}</figcaption></figure>`:`<p>${trata(p)}</p>`}).join('')}</section>`).join('')+`<section class="ajuda"><h3>Falta alguém ou alguma história?</h3><p>Uma foto antiga, uma certidão guardada ou uma lembrança podem resolver o que os arquivos não respondem.</p>${conte('a nossa família','historia')}</section>`;
 $('#trilho').innerHTML=H.map((h,i)=>`<button data-c="${i}" aria-label="${h[1]}" title="${h[1]}"></button>`).join('');
 $$('#trilho button').forEach(b=>b.onclick=()=>$('#cap'+b.dataset.c).scrollIntoView({behavior:'smooth'}));
-$('#historia').addEventListener('scroll',()=>{let n=-1;H.forEach((_,i)=>{if($('#cap'+i).getBoundingClientRect().top<innerHeight*.5)n=i});$$('#trilho button').forEach((b,i)=>b.classList.toggle('on',i==n))});
+$('#historia').addEventListener('scroll',()=>{let n=-1;H.forEach((_,i)=>{if(capDoRamo(i)&&$('#cap'+i).getBoundingClientRect().top<innerHeight*.5)n=i});$$('#trilho button').forEach((b,i)=>b.classList.toggle('on',i==n))});
 
 // Painel
 const PN=$('#painel');let secao='vida',naTela='';
@@ -209,12 +219,12 @@ function indice(){const k=cur.k,q=Object.keys(P).filter(p=>abre(p)&&P[p].docs.in
  $$('.alvos [aria-pressed]',V).forEach((b,i)=>b.onclick=()=>b.getAttribute('aria-pressed')=='true'?cabeV(1):foco(i));if(longa)$('[data-ler]',V).onclick=transcricao;troca(indice)}
 function doc(k){const chega=!V.classList.contains('on');if(chega)painelV(false);cur=D[k];cur.k=k;const im=$('img',FO);FO.style.backgroundImage=`url(img/mini/${cur.f}.jpg)`;im.src=`img/${cur.f}.jpg`;im.alt=cur.t+', '+cur.d;FO.style.width=cur.w+'px';FO.style.height=cur.h+'px';$$('.hl',FO).forEach(e=>e.remove());
  FO.insertAdjacentHTML('beforeend',cur.s.map(s=>`<div class="hl" style="${areaHl(s)}"></div>`).join(''));
- $('.topo span',V).textContent=`${String(docs.indexOf(k)+1).padStart(String(docs.length).length,0)} / ${docs.length}`;$('.pe b',V).textContent=cur.t;$('.pe small',V).textContent=cur.o;{const u=original(k),a=$('.topo a',V);a.hidden=!u;if(u)a.href=u}
+ $('.topo span',V).textContent=`${String(fila(k).indexOf(k)+1).padStart(String(fila(k).length).length,0)} / ${fila(k).length}`;$('.pe b',V).textContent=cur.t;$('.pe small',V).textContent=cur.o;{const u=original(k),a=$('.topo a',V);a.hidden=!u;if(u)a.href=u}
  indice();V.classList.add('on');cabeV();
  // A miniatura clicada cresce até virar a página
  if(chega&&origem&&!calmo){const b=origem.getBoundingClientRect(),e=pV.el.getBoundingClientRect(),f=b.width/cur.w;FO.animate([{transform:`translate(${b.left-e.left}px,${b.top-e.top}px) scale(${f})`},{transform:FO.style.transform}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'})}origem=null}
 let origem=null;
-const passa=n=>{const i=(docs.indexOf(cur.k)+n+docs.length)%docs.length;history.replaceState(null,'','#'+aba+'/doc/'+docs[i]);rotear()};
+const passa=n=>{const f=fila(cur.k),i=(f.indexOf(cur.k)+n+f.length)%f.length;history.replaceState(null,'','#'+aba+'/doc/'+f[i]);rotear()};
 $('.seta.a').onclick=()=>passa(-1);$('.seta.d').onclick=()=>passa(1);$('[data-x]',V).onclick=()=>fecha();
 $('[data-info]',V).onclick=()=>painelV(V.classList.contains('so'));
 new ResizeObserver(()=>{if(V.classList.contains('on'))cabeV()}).observe(pV.el);// acompanha a janela e o índice abrindo
@@ -231,16 +241,16 @@ new ResizeObserver(()=>{if(PR.classList.contains('on'))enquadra()}).observe($('.
 
 // Endereços: #aba, #aba/pessoa/x, #aba/doc/x, #aba/par/x+y, #aba/lugar/x, #aba/fonte/n. O botão voltar fecha o que estiver aberto.
 let aba='';const nav=(t,k)=>{location.hash=`${aba}/${t}/${encodeURIComponent(k)}`},fecha=()=>{if(!PR.classList.contains('on'))return void(location.hash=aba);history.replaceState(null,'',`#${aba}/doc/${V.classList.contains('on')?cur.k:par[0]}`);rotear()};// da comparação, volta ao documento
-function barras(){document.body.dataset.aba=aba;titulo();const ve=(id,s)=>$(id).hidden=!s,leque=aba=='arvore'&&modo=='leque',galeria=aba=='documentos'&&!$('#documentos').classList.contains('rol');
+function barras(){document.body.dataset.aba=aba;const ve=(id,s)=>$(id).hidden=!s,leque=aba=='arvore'&&modo=='leque',galeria=aba=='documentos'&&!$('#documentos').classList.contains('rol');
  ve('#modo',aba=='arvore');ve('#ger',leque);ve('#anos',aba=='lugares');ve('#visao',aba=='documentos');ve('#fatos',aba=='tempo');ve('#baixar',aba=='historia'&&top==self);ve('#zoom',leque||galeria||aba=='tempo'||aba=='lugares');ve('#cheio',!$('#zoom').hidden);if(zg[aba])mostra(zg[aba])}
 const mostra=v=>$('#zoom output').textContent=Math.round(v*100)+'%';
 function rotear(){const [a,t,q]=decodeURIComponent(location.hash.slice(1)).split('/'),n=['arvore','documentos','tempo','lugares','historia'].includes(a)?a:'arvore';
  if(n!=aba){aba=n;$$('.tela').forEach(s=>s.classList.toggle('on',s.id==n));$$('#abas button').forEach(b=>b.dataset.a==n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));barras();dica.style.opacity=0;if(n=='arvore')cabeA();if(n=='lugares')vaiMapa()}
  if(t!='doc'&&t!='par')V.classList.remove('on');PR.classList.remove('on');if(!['pessoa','lugar','fonte','conte'].includes(t)){PN.classList.remove('on');naTela='';marca()}
- if(t=='doc'&&D[q])doc(q);if(t=='par'){const c=C.find(c=>c[0]+'+'+c[2]==q);if(c)compara(c)}if(t=='pessoa'&&P[q]&&abre(q))pessoa(q);if(t=='lugar'&&L[q])lugar(q);if(t=='fonte'&&F[q])fonte(q);if(t=='conte')acrescentar()}
+ if(t=='doc'&&D[q])doc(q);if(t=='par'){const c=C.find(c=>c[0]+'+'+c[2]==q);if(c)compara(c)}if(t=='pessoa'&&P[q]&&abre(q))pessoa(q);if(t=='lugar'&&L[q]){if(!FATOS[q].some(f=>doRamo(f.k)))poeRamo('');lugar(q)}if(t=='fonte'&&F[q])fonte(q);if(t=='conte')acrescentar()}
 addEventListener('hashchange',rotear);
 $$('#abas button').forEach(b=>b.onclick=()=>location.hash=b.dataset.a);$('#baixar button').onclick=()=>print();
-$$('#zoom button,#cheio button').forEach(b=>b.onclick=()=>{const z=+b.dataset.z;if(zg[aba])return zoomG(z);z?(aba=='lugares'?pL:pA).perto(z):aba=='lugares'?vaiMapa(1):(poeRamo(''),cabeA(1))});
+$$('#zoom button,#cheio button').forEach(b=>b.onclick=()=>{const z=+b.dataset.z;if(zg[aba])return zoomG(z);z?(aba=='lugares'?pL:pA).perto(z):aba=='lugares'?vaiMapa(1):cabeA(1)});
 document.addEventListener('click',e=>{const x=e.target.closest('[data-pessoa],[data-doc],[data-par],[data-lugar],[data-fonte],[data-fecha]');if(!x)return;const d=x.dataset;if(d.fecha!=null)return fecha();if(B.classList.contains('on'))fechaB();origem=d.doc&&$('img[src*=mini]',x);secao=d.pessoa&&!x.closest('#painel')?'vida':secao;d.pessoa?nav('pessoa',d.pessoa):d.doc?nav('doc',d.doc):d.par?nav('par',d.par):d.fonte?nav('fonte',d.fonte):nav('lugar',d.lugar)});
 let larguraAnt=innerWidth;addEventListener('resize',()=>{if(aba=='arvore'&&modo=='leque')cabeA();if(aba=='lugares'){cancelAnimationFrame(pL.q);vaiMapa();if(abertoL)centraL(abertoL,0)}});
 
@@ -254,4 +264,4 @@ addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='
  if(B.classList.contains('on')){const b=$$('button',ul);if(e.key=='Escape')fechaB();if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();sel=(sel+(e.key=='ArrowDown'?1:-1)+b.length)%b.length;b.forEach((x,i)=>x.setAttribute('aria-selected',i==sel));b[sel]?.scrollIntoView({block:'nearest'})}if(e.key=='Enter'&&document.activeElement==bi)b[sel]?.click();return}
  if(e.key=='Escape'&&location.hash.includes('/'))fecha();if(V.classList.contains('on')&&!PR.classList.contains('on')){if(e.key=='ArrowLeft')passa(-1);if(e.key=='ArrowRight')passa(1)}
  if((e.key=='Enter'||e.key==' ')&&e.target.matches?.('.g[data-k],a[data-pessoa],a[data-fonte]')){e.preventDefault();const d=e.target.dataset;d.fonte?nav('fonte',d.fonte):nav('pessoa',d.pessoa)}});
-poeGer(lembra('geracoes',geracoes));poeModo(modo);rotear();
+poeGer(lembra('geracoes',geracoes));poeModo(modo);filtra();rotear();
