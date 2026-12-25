@@ -1,4 +1,4 @@
-# Minha família
+# Nossa família
 
 As histórias dos Knaak, dos Krüger, dos Rezende e dos Vitorio, famílias que se juntaram no Espírito Santo, contadas pelos documentos: árvore, registros antigos, linha do tempo, mapa e capítulos.
 

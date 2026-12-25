@@ -22,13 +22,22 @@ for(const k in P){const p=P[k];p.vida=VIDA.filter(t=>t[5].includes(k));p.fatos=O
 
 // Leque: posição de cada antepassado
 const COR=[[205,185,143],[168,202,160],[166,192,205],[214,176,176]];// Rezende, Krüger, Vitorio, Knaak
-const pos={};
+// A árvore parte dos pais de BASE: 'leonardo' é a completa; outro nome é o casal de quem o parente descende.
+// O casal fica guardado no aparelho. 'vista' abre a completa só nesta visita, sem perder a escolha.
+const TODA='leonardo',aparelho=(v)=>{try{return v?localStorage.setItem('casal',v):localStorage.getItem('casal')}catch{}};
+const BASE=(b=>PAIS[b]?.every(Boolean)?b:TODA)(lembra('vista','')||aparelho()),completa=BASE==TODA,prim=k=>nome(k).split(' ')[0];
+const recomeca=v=>{for(const k of['ramo','geracoes','vista'])guarda(k,'');if(v)guarda('vista',v);location.reload()};
 const folhas=k=>{const p=(PAIS[k]||[]).filter(Boolean);return p.length?p.reduce((s,q)=>s+folhas(q),0):1};
 const GR=[['pai','mãe'],['avô','avó'],['bisavô','bisavó'],['trisavô','trisavó'],['tetravô','tetravó'],['pentavô','pentavó'],['hexavô','hexavó']];
-(function põe(k,g,a0,a1,sexo,ramo,prov){pos[k]={g,a0,a1,sexo,ramo,prov};const p=PAIS[k]||[];const tot=p.filter(Boolean).reduce((s,q)=>s+folhas(q),0);let a=a0;
- p.forEach((q,i)=>{if(!q)return;const w=(a1-a0)*folhas(q)/tot;põe(q,g+1,a,a+w,i,g==1?(k=='vanderlei'?i:2+i):ramo,prov||PROV.includes(k));a+=w})})('leonardo',0,-116,116,0,0,false);
-const cor=(k,al=0)=>{const p=pos[k];if(!p)return'#e2e9e3';const c=p.g==1?(k=='vanderlei'?[190,191,143]:[180,182,188]):COR[p.ramo],t=Math.min(.62,al||(p.g-1)*.11);return`rgb(${c.map(v=>Math.round(v+(255-v)*t))})`};
-const parente=k=>{const p=pos[k];if(!p||!p.g)return'';return GR[p.g-1][p.sexo]+' de Leonardo'};
+const monta=(b,pos={})=>{
+ (function põe(k,g,a0,a1,sexo,ramo,prov){pos[k]={g,a0,a1,sexo,ramo,prov};const p=PAIS[k]||[];const tot=p.filter(Boolean).reduce((s,q)=>s+folhas(q),0);let a=a0;
+ p.forEach((q,i)=>{if(!q)return;const w=(a1-a0)*folhas(q)/tot;põe(q,g+1,a,a+w,i,g==1?(k=='vanderlei'?i:2+i):ramo,prov||PROV.includes(k));a+=w})})(b,0,-116,116,0,0,false);
+ if(b!=TODA)delete pos[b];return pos};
+const POS=monta(TODA),pos=completa?POS:monta(BASE);// cor e ramo vêm sempre da árvore completa
+const RAMOS=k=>POS[k].g==1?(k=='vanderlei'?[0,1]:[2,3]):[POS[k].ramo];
+const cor=(k,al=0)=>{const p=POS[k];if(!p?.g)return'#e2e9e3';const c=p.g==1?(k=='vanderlei'?[190,191,143]:[180,182,188]):COR[p.ramo],t=Math.min(.62,al||((pos[k]||p).g-1)*.11);return`rgb(${c.map(v=>Math.round(v+(255-v)*t))})`};
+const caminho=k=>{const c=[k];while(pos[c.at(-1)]?.g>1)c.push(Object.keys(PAIS).find(f=>pos[f]&&PAIS[f].includes(c.at(-1))));return c};
+const parente=k=>{const p=pos[k];if(!p||!p.g)return'';if(completa)return GR[p.g-1][p.sexo]+' de Leonardo';return p.g==1?'casal com '+prim(PAIS[BASE].find(q=>q!=k)):GR[p.g-2][p.sexo]+' de '+prim(caminho(k).at(-1))};
 const av=k=>`<span class="av" style="--c:${cor(k,.45)}" aria-hidden="true">${ini(k)}</span>`;
 const refDoc=d=>d?`<button class="ref" data-doc="${d}">${ic('doc')}${D[d].t}</button>`:'';
 const linha=(k,extra)=>{const t=abre(k)?'button':'div';return`<${t} class="lin" ${abre(k)?`data-pessoa="${k}"`:''}>${av(k)}<span><b>${nome(k)}</b><small>${[extra??parente(k),P[k].y].filter(Boolean).join(' · ')}</small></span>${abre(k)?ic('dir'):''}</${t}>`};
@@ -67,42 +76,43 @@ for(const k in pos){const {g,a0,a1,prov}=pos[k];if(!g)continue;const r0=R[g-1],r
  if(g<3){const r=(r0+r1)/2;defs+=`<path id="c-${k}" d="M${xy(r-6,a0)}A${r-6} ${r-6} 0 ${gr} 1 ${xy(r-6,a1)}"/>`;const l=quebra(nome(k),Math.min(18,Math.floor((a1-a0)*Math.PI/180*(r0+r1)/2/5.4)));t=`<text class="longe" font-size="${g==1?25:23}" style="dominant-baseline:auto"><textPath href="#c-${k}" startOffset="50%">${nome(k).split(' ')[0]}</textPath></text><g class="perto" transform="rotate(${am}) translate(0 ${-r})">${l.map((s,i)=>`<text font-size="11" y="${((i-(l.length-1)/2)*12.5).toFixed(1)}">${s}</text>`).join('')}</g>`}
  else{const r=(r0+r1)/2,l=quebra(nome(k),14),fs=l.length>2&&a1-a0<12?14.5:16.5,lh=fs*1.12,y=(P[k].y||'').replace('n. por volta de ','c. ').replace('n. ','n. '),h=l.length*lh+(y?14:0),rot=am<-12?90:-90;
   t=`<g transform="rotate(${am}) translate(0 ${-r}) rotate(${rot})">${l.map((s,i)=>`<text font-size="${fs}" y="${(-h/2+lh*(i+.5)).toFixed(1)}">${s}</text>`).join('')}${y?`<text class="ano" y="${(h/2-6).toFixed(1)}">${y}</text>`:''}</g>`}
- html+=`<g class="g" data-q="${k}" data-g="${g}" data-ramo="${pos[k].ramo}" ${abre(k)?`data-k="${k}" data-pessoa="${k}" tabindex="0" role="button"`:''} data-n="${nome(k)}${prov?' (provável)':''}" aria-label="${nome(k)}, ${parente(k)}"><path class="set" d="${d}" fill="${cor(k)}"/>${prov?`<path class="prov" d="${d}" fill="url(#risco)"/>`:''}${t}</g>`}
-GA.innerHTML=`<defs>${defs}</defs>${html}<g class="g"><text font-size="23" dominant-baseline="central">Leonardo</text></g>`;
+ html+=`<g class="g" data-q="${k}" data-g="${g}" ${abre(k)?`data-k="${k}" data-pessoa="${k}" tabindex="0" role="button"`:''} data-n="${nome(k)}${prov?' (provável)':''}" aria-label="${nome(k)}, ${parente(k)}"><path class="set" d="${d}" fill="${cor(k)}"/>${prov?`<path class="prov" d="${d}" fill="url(#risco)"/>`:''}${t}</g>`}
+GA.innerHTML=`<defs>${defs}</defs>${html}<g class="g">${completa?'<text font-size="23" dominant-baseline="central">Leonardo</text>':'<text font-size="20" y="-5">Filhos</text><text font-size="20" y="19">e netos</text>'}</g>`;
 const pA=panzoom($('#arvore .palco'),s=>{GA.setAttribute('transform',`translate(${s.x} ${s.y}) scale(${s.k})`);GA.classList.toggle('de-perto',s.k/baseA>1.6);mostra(s.k/baseA)},()=>.15,()=>5);
 // Enquadra as pessoas escolhidas, ou o leque todo, no espaço que as barras e o painel deixam livre
-let baseA=1;const enquadrA=(els,max=9)=>{const b=els.reduce((a,e)=>{const q=e.getBBox();return[Math.min(a[0],q.x),Math.min(a[1],q.y),Math.max(a[2],q.x+q.width),Math.max(a[3],q.y+q.height)]},[1e9,1e9,-1e9,-1e9]),w=livre(),h=pA.el.clientHeight,m=peq()?[8,140,130]:[40,92,96],k=Math.min((w-m[0]*2)/(b[2]-b[0]),(h-m[1]-m[2])/(b[3]-b[1]),max);return[(w-(b[0]+b[2])*k)/2,m[1]+(h-m[1]-m[2]-(b[1]+b[3])*k)/2,k]};
+let baseA=1;const enquadrA=(els,max=9)=>{const b=els.reduce((a,e)=>{const q=e.getBBox();return[Math.min(a[0],q.x),Math.min(a[1],q.y),Math.max(a[2],q.x+q.width),Math.max(a[3],q.y+q.height)]},[1e9,1e9,-1e9,-1e9]),w=livre(),h=pA.el.clientHeight,m=peq()?[8,140,130]:[40,92,128],k=Math.min((w-m[0]*2)/(b[2]-b[0]),(h-m[1]-m[2])/(b[3]-b[1]),max);return[(w-(b[0]+b[2])*k)/2,m[1]+(h-m[1]-m[2]-(b[1]+b[3])*k)/2,k]};
 const livre=()=>innerWidth-(peq()||!PN.classList.contains('on')?0:PN.offsetWidth+16);
 const setores=f=>$$('.g[data-g] .set',GA).filter(e=>{const d=e.parentNode.dataset;return d.g<=geracoes&&(!f||f(d))});
-let geracoes=Math.max(...Object.values(pos).map(p=>p.g));
+const GMAX=Math.max(...Object.values(pos).map(p=>p.g));let geracoes=GMAX;
 // Ramo escolhido no título ('' é a família toda): vale em todas as abas até escolher outro ou abrir algo de fora dele
 let ramo=lembra('ramo','');const poeRamo=v=>{ramo=v;guarda('ramo',v);filtra()};
-// No primeiro anel, o pai leva aos ramos 0 e 1 e a mãe, aos outros
-const doRamo=(k,v=ramo)=>v===''||!!pos[k]&&(pos[k].g==1?(k=='vanderlei')==(v<2):pos[k].ramo==v);
-const algum=ks=>ramo===''||ks.some(k=>doRamo(k));
+const doRamo=(k,v=ramo)=>v===''&&completa||!!pos[k]?.g&&(v===''||RAMOS(k).includes(+v));
+const algum=ks=>ramo===''&&completa||ks.some(k=>doRamo(k));
 const DOCDE={};for(const k in pos)for(const d of P[k].docs)(DOCDE[d]??=[]).push(k);
 const docsDoRamo=()=>docs.filter(d=>algum(DOCDE[d]||[]));
 // Ordem de folhear: a do ramo, ou a de todos se o documento aberto é de outro
 const fila=k=>{const d=docsDoRamo();return d.includes(k)?d:docs};
-const CAPDE=H.map(([c])=>[/Rezende/,/Krüger/,/Vitorio/,/Knaak|Ahnert|Queiroz/].flatMap((x,i)=>x.test(c)?[i]:[])),capDoRamo=i=>ramo===''||!CAPDE[i].length||CAPDE[i].includes(+ramo);
+const CAPDE=H.map(([c])=>[/Rezende/,/Krüger/,/Vitorio/,/Knaak|Ahnert|Queiroz/].flatMap((x,i)=>x.test(c)?[i]:[])),capDoRamo=i=>!CAPDE[i].length||(ramo===''||CAPDE[i].includes(+ramo))&&(completa||$$(`#cap${i} [data-pessoa]`).some(x=>pos[x.dataset.pessoa]));
+const TITULO=completa?'Nossa família':PAIS[BASE].map(prim).join(' e ');
+{const rs=[3,1,2,0].filter(v=>Object.keys(pos).some(k=>pos[k].g&&RAMOS(k).includes(v)));$('#marca select').innerHTML=`<option value="">${completa?'Família toda':TITULO}</option>`+(rs.length>1?rs.map(v=>`<option value="${v}">${['Rezende','Krüger','Vitorio','Knaak'][v]}</option>`).join(''):'')+'<option value="casal">De quem você descende?</option>'}
 // O leque esmaece os outros ramos; o resto do site os esconde
-function filtra(){const e=$('#marca select');e.value=ramo;$('#marca span').textContent=ramo===''?'Minha família':'Família '+e.selectedOptions[0].text;
+function filtra(){const e=$('#marca select');e.value=ramo;$('#marca span').textContent=ramo===''?TITULO:'Família '+e.selectedOptions[0].text;
  $$('.g[data-q]',GA).forEach(x=>x.classList.toggle('fora',!doRamo(x.dataset.q)));
  $$('#lista [data-q]').forEach(x=>x.hidden=!doRamo(x.dataset.q));$$('#lista section').forEach(x=>x.hidden=!$('[data-q]:not([hidden])',x));
- const ds=new Set(docsDoRamo());$$('#galeria [data-doc],#rol [data-doc]').forEach(x=>x.hidden=!ds.has(x.dataset.doc));
+ const ds=new Set(docsDoRamo());$$('#galeria [data-doc],#rol [data-doc]').forEach(x=>x.hidden=!ds.has(x.dataset.doc));$('#semdoc').hidden=ds.size;
  poeFatos(lembra('fatos','historias'));H.forEach((_,i)=>{$('#cap'+i).hidden=$$('#trilho button')[i].hidden=!capDoRamo(i)})}
-function cabeA(an){if(modo!='leque')return;baseA=enquadrA(setores())[2];const q=enquadrA(setores(ramo&&(d=>d.g>1&&d.ramo==ramo)));an?pA.vai(...q):pA.set(...q)}
+function cabeA(an){if(modo!='leque')return;baseA=enquadrA(setores())[2];const q=enquadrA(setores(ramo&&(d=>doRamo(d.q)&&POS[d.q].g>1)));an?pA.vai(...q):pA.set(...q)}
 const abreLeque=()=>{if(modo!='leque'){guarda('modo','leque');poeModo('leque');cabeA()}};
-const naArvore=k=>{if(!doRamo(k))poeRamo('');abreLeque();if(pos[k].g>geracoes)poeGer(7);const e=$(`.g[data-k=${k}] .set`,GA);if(e)pA.vai(...enquadrA([e],baseA*2.4))};
+const naArvore=k=>{if(!pos[k]){guarda('mostra',k);return recomeca(TODA)}if(!doRamo(k))poeRamo('');abreLeque();if(pos[k].g>geracoes)poeGer(GMAX);const e=$(`.g[data-k=${k}] .set`,GA);if(e)pA.vai(...enquadrA([e],baseA*2.4))};
 const poeGer=n=>{geracoes=+n;$$('.g[data-g]',GA).forEach(e=>e.style.display=e.dataset.g>geracoes?'none':'');$('#ger select').value=n;$('#ger span').textContent=conta(geracoes,'geração','gerações')};
 const dica=$('#dica');GA.addEventListener('pointermove',e=>{const g=e.target.closest('.g[data-n]');dica.style.opacity=g&&e.pointerType=='mouse'?1:0;if(g){dica.textContent=g.dataset.n;dica.style.left=e.clientX+'px';dica.style.top=e.clientY+'px'}});GA.addEventListener('pointerleave',()=>dica.style.opacity=0);
 // Lista
-{const t=['','Pais','Avós','Bisavós','Trisavós','Tetravós','Pentavós','Hexavós'];$('#lista>div').innerHTML=t.map((n,g)=>g?`<section><h2>${n}</h2>${Object.keys(pos).filter(k=>pos[k].g==g).map(k=>`<div data-q="${k}">${linha(k,pos[k].prov?'provável':'')}</div>`).join('')}</section>`:'').join('')}
+{const t=completa?['','Pais','Avós','Bisavós','Trisavós','Tetravós','Pentavós','Hexavós']:['','O casal','Pais deles','Avós deles','Bisavós deles','Trisavós deles','Tetravós deles','Pentavós deles'];$('#lista>div').innerHTML=t.map((n,g)=>g&&g<=GMAX?`<section><h2>${n}</h2>${Object.keys(pos).filter(k=>pos[k].g==g).map(k=>`<div data-q="${k}">${linha(k,pos[k].prov?'provável':'')}</div>`).join('')}</section>`:'').join('')}
 let modo=lembra('modo',peq()?'lista':'leque');const poeModo=m=>{modo=m;$('#arvore').classList.toggle('lista',m=='lista');const e=$('#modo select');e.value=m;$('#modo span').textContent=e.selectedOptions[0].text;$('#modo use').setAttribute('href',`#${m}-i`);barras()};
 $('#modo select').onchange=e=>{guarda('modo',e.target.value);poeModo(e.target.value);if(modo=='leque')cabeA()};
 $('#ger select').innerHTML=Array.from({length:geracoes-1},(_,i)=>`<option value="${geracoes-i}">${geracoes-i} gerações</option>`).join('');$('#ger select').onchange=e=>{guarda('geracoes',e.target.value);poeGer(e.target.value);cabeA(1)};
 // O título escolhe o ramo sem sair da aba
-$('#marca select').onchange=e=>{const v=e.target.value;if(location.hash.includes('/'))location.hash=aba;setTimeout(()=>{poeRamo(v);if(aba=='arvore'){poeGer(7);cabeA(1)}if(aba=='lugares')vaiMapa(1);for(const q of['#lista','#'+aba])$(q).scrollTop=0},60)};
+$('#marca select').onchange=e=>{const v=e.target.value;if(v=='casal'){e.target.value=ramo;return pergunta()}if(location.hash.includes('/'))location.hash=aba;setTimeout(()=>{poeRamo(v);if(aba=='arvore'){poeGer(GMAX);cabeA(1)}if(aba=='lugares')vaiMapa(1);for(const q of['#lista','#'+aba])$(q).scrollTop=0},60)};
 
 // Documentos
 $('#galeria').innerHTML=docs.map((k,i)=>`<button class="peca" data-doc="${k}" style="--r:${[-1.2,.7,-.5,1.1,-.8,.4][i%6]}deg"><img src="img/mini/${D[k].f}.jpg" alt=""><span><b>${D[k].t}</b><small>${D[k].d}</small></span></button>`).join('');
@@ -118,7 +128,7 @@ const semDia=t=>t[1]=='por volta'?'data aproximada':t[1];
 const historias=ts=>ts.map((t,i)=>`<li><div class="ano">${i&&ts[i-1][0]==t[0]?'':t[0]}${t[1]?`<time>${semDia(t)}</time>`:''}</div><div class="fio"></div><div class="img">${t[4]?`<button data-doc="${t[4]}" aria-label="Abrir: ${D[t[4]].t}"><img src="img/trecho/${D[t[4]].f}.jpg" alt=""></button>`:''}</div><div class="tx"><h2>${t[2]}</h2><p>${cita(t[3])}</p>${gente(t[5])}</div></li>`).join('');
 const todos=ts=>ts.map((t,i)=>`<li class="curto"><div class="ano">${i&&ts[i-1][0]==t[0]?'':t[0]}</div><div class="fio"></div><div class="tx"><time>${[semDia(t),t[6]].filter(Boolean).join(' · ')}</time><b>${t[2]}</b><p>${cita(t[3])}</p>${refDoc(t[4])}${gente(t[5])}</div></li>`).join('');
 // Ramo com poucas histórias mostra direto todos os fatos dele
-const poeFatos=v=>{const hs=T.filter(t=>algum(t[5])),poucas=hs.length<5;if(poucas)v='todos';$('#linha').innerHTML=v=='todos'?todos(VIDA.filter(t=>algum(t[5]))):historias(hs);$('#tempo').scrollTop=0;$$('#fatos button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v==v);b.disabled=poucas&&b.dataset.v!='todos'})};
+const poeFatos=v=>{const hs=T.filter(t=>algum(t[5])),poucas=hs.length<5;if(poucas)v='todos';$('#linha').innerHTML=v=='todos'?todos(VIDA.filter(t=>algum(t[5])))||'<li class="vazio">Ainda não achamos datas desta parte da família. Se você sabe alguma, toque no botão de mais.</li>':historias(hs);$('#tempo').scrollTop=0;$$('#fatos button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v==v);b.disabled=poucas&&b.dataset.v!='todos'})};
 $$('#fatos button').forEach(b=>b.onclick=()=>{guarda('fatos',b.dataset.v);poeFatos(b.dataset.v)});
 
 // Lugares
@@ -143,12 +153,12 @@ const pL=panzoom($('#lugares .palco'),s=>{GM.setAttribute('transform',`translate
 let baseL=1;const caixa=(a,b,c,d)=>{const e=pL.el,w=e.clientWidth,h=e.clientHeight,[x0,y0]=merc(a,b),[x1,y1]=merc(c,d),m=peq()?[52,150,195]:[60,90,90];const k=Math.min((w-m[0]*2)/(x1-x0),(h-m[1]-m[2])/(y1-y0));return[(w-(x0+x1)*k)/2,m[1]+(h-m[1]-m[2]-(y1-y0)*k)/2-y0*k,k]};
 const enquadraL=(qs,piso=pL.k*1.6,teto=baseL*400)=>{const X=qs.map(q=>q.p[0]),Y=qs.map(q=>q.p[1]),w=livre(),h=pL.el.clientHeight,x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),k=Math.min(teto,Math.max(piso,Math.min(w*.62/Math.max(1e-6,x1-x0),h*.5/Math.max(1e-6,y1-y0))));return[w/2-(x0+x1)/2*k,h/2-(y0+y1)/2*k,k]};
 // Ramo que só tem lugares no Brasil abre perto deles, sem a rota do navio
-function vaiMapa(an){let q=caixa(56,-46,-24,20);baseL=q[2];const ps=pin.filter(q=>doLugar(q.n).length),perto=ramo!==''&&ps.length&&ps.every(q=>L[q.n][1]<-30);$('.rota',GM).style.display=perto?'none':'';if(perto)q=enquadraL(ps,baseL*1.6,baseL*14);an?pL.vai(...q):pL.set(...q)}
+function vaiMapa(an){let q=caixa(56,-46,-24,20);baseL=q[2];const ps=pin.filter(q=>doLugar(q.n).length),perto=ramo!==''&&ps.length&&ps.every(q=>L[q.n][1]<-30);$('.rota',GM).style.display=perto||!ps.length?'none':'';if(perto)q=enquadraL(ps,baseL*1.6,baseL*14);an?pL.vai(...q):pL.set(...q)}
 {const e=$('#anos select');e.innerHTML=['Todos os anos','1800 a 1858','1859 a 1879','1880 a 1909','1910 a 1950'].map(t=>`<option>${t}</option>`).join('');e.onchange=()=>{faixa=(e.value.match(/\d+/g)||[0,9999]).map(Number);$('#anos span').textContent=e.value;pL.set(pL.x,pL.y,pL.k);const n=location.hash.match(/\/lugar\/(.+)/);if(n)lugar(decodeURIComponent(n[1]))}}
 
 // História
 const trata=s=>cita(s).replace(/\[\[(\w+)\|([^\]]+)\]\]/g,(_,k,t)=>`<a data-pessoa="${k}" role="button" tabindex="0">${t}</a>`);
-$('#texto').innerHTML=`<h1>Minha família</h1><p class="sub">As histórias dos Knaak, dos Krüger, dos Rezende e dos Vitorio, contadas pelos documentos.</p>`+H.map(([c,t,x],i)=>`<section id="cap${i}"><div class="cap">${c}</div><h2>${t}</h2>${x[0]=='-'?`<ul>${x.split('\n').map(l=>`<li>${l.slice(2)}</li>`).join('')}</ul>`:x.split('\n\n').map(p=>{const m=p.match(/^\{\{(\w+)\|(.+)\}\}$/);return m?`<figure><button data-doc="${m[1]}" aria-label="Abrir: ${D[m[1]].t}"><img src="img/trecho/${D[m[1]].f}.jpg" alt=""></button><figcaption>${m[2]}</figcaption></figure>`:`<p>${trata(p)}</p>`}).join('')}</section>`).join('')+`<section class="ajuda"><h3>Falta alguém ou alguma história?</h3><p>Uma foto antiga, uma certidão guardada ou uma lembrança podem resolver o que os arquivos não respondem.</p>${conte('a nossa família','historia')}</section>`;
+$('#texto').innerHTML=`<h1>Nossa família</h1><p class="sub">As histórias dos Knaak, dos Krüger, dos Rezende e dos Vitorio, contadas pelos documentos.</p>`+H.map(([c,t,x],i)=>`<section id="cap${i}"><div class="cap">${c}</div><h2>${t}</h2>${x[0]=='-'?`<ul>${x.split('\n').map(l=>`<li>${l.slice(2)}</li>`).join('')}</ul>`:x.split('\n\n').map(p=>{const m=p.match(/^\{\{(\w+)\|(.+)\}\}$/);return m?`<figure><button data-doc="${m[1]}" aria-label="Abrir: ${D[m[1]].t}"><img src="img/trecho/${D[m[1]].f}.jpg" alt=""></button><figcaption>${m[2]}</figcaption></figure>`:`<p>${trata(p)}</p>`}).join('')}</section>`).join('')+`<section class="ajuda"><h3>Falta alguém ou alguma história?</h3><p>Uma foto antiga, uma certidão guardada ou uma lembrança podem resolver o que os arquivos não respondem.</p>${conte('a nossa família','historia')}</section>`;
 $('#trilho').innerHTML=H.map((h,i)=>`<button data-c="${i}" aria-label="${h[1]}" title="${h[1]}"></button>`).join('');
 $$('#trilho button').forEach(b=>b.onclick=()=>$('#cap'+b.dataset.c).scrollIntoView({behavior:'smooth'}));
 $('#historia').addEventListener('scroll',()=>{let n=-1;H.forEach((_,i)=>{if(capDoRamo(i)&&$('#cap'+i).getBoundingClientRect().top<innerHeight*.5)n=i});$$('#trilho button').forEach((b,i)=>b.classList.toggle('on',i==n))});
@@ -163,13 +173,12 @@ const tira=(ds,mais='')=>ds.length?`<div class="tit"><h3>Documentos</h3>${mais}<
 function casca(id,{selo='',titulo,sub='',acoes='',abas='',corpo,topo=''}){const y=id==naTela?Math.min($('.rolo',PN)?.scrollTop||0,$('.capa',PN)?.offsetHeight||0):0;naTela=id;
  PN.innerHTML=`<div class="rolo"><div class="barra">${topo||`<div class="nominho">${selo}<b>${titulo}</b></div>`}<button class="x" data-fecha aria-label="Fechar">${ic('x')}</button></div><div class="capa">${selo}<div><h2>${titulo}</h2>${sub}</div></div>${acoes}${abas}<div id="corpo">${corpo}</div></div>`;
  const r=$('.rolo',PN),c=$('.capa',PN);r.onscroll=()=>r.classList.toggle('rolou',r.scrollTop>c.offsetHeight*.6);r.scrollTop=y;PN.classList.add('on')}
-const caminho=k=>{const c=[k];while(pos[c.at(-1)]?.g>1)c.push(Object.keys(PAIS).find(f=>pos[f]&&PAIS[f].includes(c.at(-1))));return c};
 const terra=k=>{const c={};for(const n in FATOS)for(const f of FATOS[n])if(f.k==k)c[n]=(c[n]||0)+1;return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]};
 function pessoa(k){const p=P[k],pais=(PAIS[k]||[]).filter(Boolean),filhos=Object.keys(PAIS).filter(f=>PAIS[f].includes(k)),par=[...new Set([...filhos.flatMap(f=>PAIS[f]),...CASAL.filter(c=>c.includes(k)).flat()])].filter(q=>q&&q!=k);
  const tem={vida:1,familia:pais.length+filhos.length+par.length+irmaos(k).length,fontes:p.docs.length+p.fontes.length,notas:p.a},s=tem[secao]?secao:'vida',onde=terra(k),c=caminho(k);
  const gr=(t,l)=>l.length?`<h3>${t}</h3>${l.map(q=>linha(q)).join('')}`:'';
  const lista=(t,l)=>l.length?`<h3>${t}</h3>${l.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('')}`:'';
- const corpo={vida:()=>(c.length>1?`<details class="caminho"><summary>${ic('fio')}Caminho até Leonardo${ic('dir')}</summary>${c.map(q=>linha(q)).join('')}</details>`:'')+(pos[k]?.prov?`<p class="aviso">Ligação provável com a família: ainda falta um documento que a prove.</p>`:'')+(BIO[k]?`<p class="bio">${cita(BIO[k])}</p>`:'')+(FALTA[k]&&p.vida.length>1?`<button class="falta" data-ajuda>${ic('fala')}${conta(FALTA[k].length,'pergunta','perguntas')} em aberto: você sabe?</button>`:'')
+ const corpo={vida:()=>(c.length>1?`<details class="caminho"><summary>${ic('fio')}Caminho até ${completa?'Leonardo':prim(c.at(-1))}${ic('dir')}</summary>${c.map(q=>linha(q)).join('')}</details>`:'')+(pos[k]?.prov?`<p class="aviso">Ligação provável com a família: ainda falta um documento que a prove.</p>`:'')+(BIO[k]?`<p class="bio">${cita(BIO[k])}</p>`:'')+(FALTA[k]&&p.vida.length>1?`<button class="falta" data-ajuda>${ic('fala')}${conta(FALTA[k].length,'pergunta','perguntas')} em aberto: você sabe?</button>`:'')
    +tira(p.docs,`<button data-ir="fontes">${conta(p.docs.length,'imagem','imagens')}${ic('dir')}</button>`)+(p.vida.length?`<div class="tit"><h3>Fatos da vida</h3><button class="redondo" data-ajuda aria-label="Acrescentar o que você sabe">${ic('mais')}</button></div><ol class="vida">${p.vida.map(evento).join('')}</ol>`:'')+(p.fatos.length?`<div class="tit"><h3>Outros dados</h3></div><dl>${p.fatos.map(([a,b])=>`<div><dt>${a}</dt><dd>${cita(b)}</dd></div>`).join('')}</dl>`:''),
   familia:()=>gr('Pais',pais)+lista('Irmãos',irmaos(k).map(i=>[anoDe(i[1]),linhaIrmao(i,k)]))+gr(par.length>1?'Cônjuges':'Cônjuge',par)+lista('Filhos',filhos.flatMap(f=>[[anoDe(P[f].y),linha(f)],...filhosDe(k,f).map(i=>[anoDe(i[1]),linhaIrmao(i,f)])])),
   fontes:()=>p.docs.map(cartao).join('')+(p.fontes.some(n=>semDoc(n,p.docs))?`<h3>${p.docs.length?'Outras fontes':'Fontes'}</h3>`:'')+p.fontes.filter(n=>semDoc(n,p.docs)).map(n=>`<button class="lin" data-fonte="${n}"><span class="av">${n}</span><span><b>${F[n][0]}</b><small>${F[n][1]}</small></span>${ic('dir')}</button>`).join(''),
@@ -184,7 +193,7 @@ function fonte(n){const [t,o,u,ds=[]]=F[n],q=Object.keys(P).filter(k=>abre(k)&&P
  casca('f'+n,{selo:`<span class="av" aria-hidden="true">${n}</span>`,titulo:t,sub:`<small>Fonte ${n}</small>`,corpo:`<p>${o}</p>${u?`<p class="orig"><a href="${u}" target="_blank" rel="noopener">Abrir o original na internet</a></p>`:''}${ds.length?'<h3>No site</h3>'+ds.map(cartao).join(''):''}${q.length?`<h3>Pessoas que citam esta fonte</h3>${q.map(k=>linha(k)).join('')}`:''}`});marca()}
 // O botão de mais: contar qualquer coisa, ou responder ao que falta de cada um
 function acrescentar(){casca('conte',{titulo:'O que você sabe?',sub:'<small>Uma foto, uma certidão ou uma lembrança podem resolver o que os arquivos não respondem.</small>',
- corpo:`<section class="ajuda">${conte('a nossa família','historia')}</section><h3>Perguntas em aberto</h3>${Object.keys(FALTA).sort((a,b)=>pos[a].g-pos[b].g).map(k=>linha(k,FALTA[k][0]).replace(` · ${P[k].y}</small>`,'</small>')).join('')}`});marca()}
+ corpo:`<section class="ajuda">${conte('a nossa família','historia')}</section><h3>Perguntas em aberto</h3>${Object.keys(FALTA).filter(k=>pos[k]).sort((a,b)=>pos[a].g-pos[b].g).map(k=>linha(k,FALTA[k][0]).replace(` · ${P[k].y}</small>`,'</small>')).join('')}`});marca()}
 $('#soma button').onclick=()=>location.hash=aba+'/conte';
 const km=(a,b)=>Math.hypot(L[a][0]-L[b][0],(L[a][1]-L[b][1])*Math.cos(L[a][0]*Math.PI/180))*111;
 function lugar(n){const l=L[n],f=doLugar(n),ks=[...new Set(f.map(x=>x.k))],an=f.map(x=>x.a).filter(Boolean),ds=[...new Set(f.map(x=>x.d).filter(Boolean))],viz=Object.keys(L).filter(o=>o!=n&&doLugar(o).length&&km(n,o)<45).sort((a,b)=>km(n,a)-km(n,b));
@@ -242,12 +251,12 @@ new ResizeObserver(()=>{if(PR.classList.contains('on'))enquadra()}).observe($('.
 // Endereços: #aba, #aba/pessoa/x, #aba/doc/x, #aba/par/x+y, #aba/lugar/x, #aba/fonte/n. O botão voltar fecha o que estiver aberto.
 let aba='';const nav=(t,k)=>{location.hash=`${aba}/${t}/${encodeURIComponent(k)}`},fecha=()=>{if(!PR.classList.contains('on'))return void(location.hash=aba);history.replaceState(null,'',`#${aba}/doc/${V.classList.contains('on')?cur.k:par[0]}`);rotear()};// da comparação, volta ao documento
 function barras(){document.body.dataset.aba=aba;const ve=(id,s)=>$(id).hidden=!s,leque=aba=='arvore'&&modo=='leque',galeria=aba=='documentos'&&!$('#documentos').classList.contains('rol');
- ve('#modo',aba=='arvore');ve('#ger',leque);ve('#anos',aba=='lugares');ve('#visao',aba=='documentos');ve('#fatos',aba=='tempo');ve('#baixar',aba=='historia'&&top==self);ve('#zoom',leque||galeria||aba=='tempo'||aba=='lugares');ve('#cheio',!$('#zoom').hidden);if(zg[aba])mostra(zg[aba])}
+ ve('#modo',aba=='arvore');ve('#ger',leque&&GMAX>1);ve('#anos',aba=='lugares');ve('#visao',aba=='documentos');ve('#fatos',aba=='tempo');ve('#baixar',aba=='historia'&&top==self);ve('#zoom',leque||galeria||aba=='tempo'||aba=='lugares');ve('#cheio',!$('#zoom').hidden);if(zg[aba])mostra(zg[aba])}
 const mostra=v=>$('#zoom output').textContent=Math.round(v*100)+'%';
 function rotear(){const [a,t,q]=decodeURIComponent(location.hash.slice(1)).split('/'),n=['arvore','documentos','tempo','lugares','historia'].includes(a)?a:'arvore';
  if(n!=aba){aba=n;$$('.tela').forEach(s=>s.classList.toggle('on',s.id==n));$$('#abas button').forEach(b=>b.dataset.a==n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));barras();dica.style.opacity=0;if(n=='arvore')cabeA();if(n=='lugares')vaiMapa()}
  if(t!='doc'&&t!='par')V.classList.remove('on');PR.classList.remove('on');if(!['pessoa','lugar','fonte','conte'].includes(t)){PN.classList.remove('on');naTela='';marca()}
- if(t=='doc'&&D[q])doc(q);if(t=='par'){const c=C.find(c=>c[0]+'+'+c[2]==q);if(c)compara(c)}if(t=='pessoa'&&P[q]&&abre(q))pessoa(q);if(t=='lugar'&&L[q]){if(!FATOS[q].some(f=>doRamo(f.k)))poeRamo('');lugar(q)}if(t=='fonte'&&F[q])fonte(q);if(t=='conte')acrescentar()}
+ if(t=='doc'&&D[q])doc(q);if(t=='par'){const c=C.find(c=>c[0]+'+'+c[2]==q);if(c)compara(c)}if(t=='pessoa'&&P[q]&&abre(q))pessoa(q);if(t=='lugar'&&L[q]){if(!FATOS[q].some(f=>doRamo(f.k)))poeRamo('');if(!FATOS[q].some(f=>doRamo(f.k)))return recomeca(TODA);lugar(q)}if(t=='fonte'&&F[q])fonte(q);if(t=='conte')acrescentar()}
 addEventListener('hashchange',rotear);
 $$('#abas button').forEach(b=>b.onclick=()=>location.hash=b.dataset.a);$('#baixar button').onclick=()=>print();
 $$('#zoom button,#cheio button').forEach(b=>b.onclick=()=>{const z=+b.dataset.z;if(zg[aba])return zoomG(z);z?(aba=='lugares'?pL:pA).perto(z):aba=='lugares'?vaiMapa(1):cabeA(1)});
@@ -264,4 +273,14 @@ addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='
  if(B.classList.contains('on')){const b=$$('button',ul);if(e.key=='Escape')fechaB();if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();sel=(sel+(e.key=='ArrowDown'?1:-1)+b.length)%b.length;b.forEach((x,i)=>x.setAttribute('aria-selected',i==sel));b[sel]?.scrollIntoView({block:'nearest'})}if(e.key=='Enter'&&document.activeElement==bi)b[sel]?.click();return}
  if(e.key=='Escape'&&location.hash.includes('/'))fecha();if(V.classList.contains('on')&&!PR.classList.contains('on')){if(e.key=='ArrowLeft')passa(-1);if(e.key=='ArrowRight')passa(1)}
  if((e.key=='Enter'||e.key==' ')&&e.target.matches?.('.g[data-k],a[data-pessoa],a[data-fonte]')){e.preventDefault();const d=e.target.dataset;d.fonte?nav('fonte',d.fonte):nav('pessoa',d.pessoa)}});
-poeGer(lembra('geracoes',geracoes));poeModo(modo);filtra();rotear();
+poeGer(lembra('geracoes','')||GMAX);poeModo(modo);filtra();rotear();
+{const k=lembra('mostra','');if(k){guarda('mostra','');setTimeout(()=>naArvore(k),60)}}
+
+// De quem você descende? Cada casal da linha direta, com os filhos para a pessoa se achar. A pergunta é pelo casal para não listar parentes vivos.
+const QM=$('#quem'),CASAIS=Object.keys(PAIS).filter(k=>POS[k]?.g>0&&POS[k].g<4&&PAIS[k].every(Boolean)).sort((a,b)=>POS[a].g-POS[b].g||POS[b].ramo-POS[a].ramo);
+$('ul',QM).innerHTML=CASAIS.map(k=>{const f=[k,...irmaos(k).filter(i=>!i[3]&&!/^(Menin|Crian|Beb)/.test(i[0])).map(i=>i[0])].map(n=>P[n]?prim(n):n.split(' ')[0]),m=f.slice(0,7);return`<li><button class="lin" data-casal="${k}">${PAIS[k].map(av).join('')}<span><b>${PAIS[k].map(nome).join(' e ')}</b><small>Pais de ${f.length>7?m.join(', ')+' e mais '+(f.length-7):juntas(m)}</small></span>${ic('dir')}</button></li>`}).join('');
+function pergunta(){QM.hidden=false;$('.x',QM).hidden=!aparelho();QM.scrollTop=0;$('h1',QM).focus()}
+QM.onclick=e=>{const b=e.target.closest('[data-casal]');if(e.target.closest('.x')){QM.hidden=true;$('#marca select').focus()}if(!b)return;aparelho(b.dataset.casal);history.replaceState(null,'','#arvore');recomeca()};
+QM.onkeydown=e=>{e.stopPropagation();if(e.key=='Escape'&&aparelho())QM.hidden=true};
+// Quem chega por um link que já aponta algo vê primeiro o que lhe mandaram
+if(!aparelho()&&!location.hash.includes('/'))pergunta();

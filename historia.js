@@ -2706,12 +2706,12 @@ var H=[
  [
   "Knaak · Capítulo 4 · 1880–1906",
   "Um casamento e um nome trocado",
-  "Julius foi confirmado na igreja luterana em 1880. [6] Em 2 de setembro de 1887, aos 21 anos, casou com Luise, de 17, em Santa Maria de Jetibá. [5]\n\n{{casamento|O casamento de Julius e Luise, em 1887.}}\n\nO pastor anotou que o noivo tinha nascido em “Natzmannsdorf, Pomerânia”. [5] Errou o nome da aldeia por poucas letras. Foi essa linha que levou ao livro da igreja de Neukirchen, onde estava o batismo de 1866, com a mesma data e os mesmos pais. [29]\n\nHermann morreu em 31 de março de 1900, de febre tropical, aos 62 anos. [17] Seis anos depois nasceu [[gustavo|Gustav Emil]], batizado em Santa Joana, com o registro ainda em alemão. [3]\n\n{{batismo|O batismo de Gustav Emil, em 17 de junho de 1906.}}"
+  "[[julius|Julius]] foi confirmado na igreja luterana em 1880. [6] Em 2 de setembro de 1887, aos 21 anos, casou com [[luise|Luise]], de 17, em Santa Maria de Jetibá. [5]\n\n{{casamento|O casamento de Julius e Luise, em 1887.}}\n\nO pastor anotou que o noivo tinha nascido em “Natzmannsdorf, Pomerânia”. [5] Errou o nome da aldeia por poucas letras. Foi essa linha que levou ao livro da igreja de Neukirchen, onde estava o batismo de 1866, com a mesma data e os mesmos pais. [29]\n\nHermann morreu em 31 de março de 1900, de febre tropical, aos 62 anos. [17] Seis anos depois nasceu [[gustavo|Gustav Emil]], batizado em Santa Joana, com o registro ainda em alemão. [3]\n\n{{batismo|O batismo de Gustav Emil, em 17 de junho de 1906.}}"
  ],
  [
   "Knaak · Capítulo 5 · 1921–1942",
   "De Julius a Julio",
-  "Em 1921, o jornal Diario da Manhã publicou um edital de terras no Córrego do Flores, onde hoje é Itaguaçu. Entre os vizinhos do terreno estava Julio Knaak. Quem pedia a terra eram dois Plaster. [92]\n\n{{terras|O edital de 17 de maio de 1921.}}\n\nQuando ele morreu, em 16 de janeiro de 1942, o cartório escreveu Julio. Os pais viraram Germano e Guilhermina. O registro diz até que ele nasceu no Espírito Santo. [7] Tinha chegado com dois anos.\n\n{{obito|O óbito de Julio Knaak, em 1942.}}"
+  "Em 1921, o jornal Diario da Manhã publicou um edital de terras no Córrego do Flores, onde hoje é Itaguaçu. Entre os vizinhos do terreno estava [[julius|Julio Knaak]]. Quem pedia a terra eram dois Plaster. [92]\n\n{{terras|O edital de 17 de maio de 1921.}}\n\nQuando ele morreu, em 16 de janeiro de 1942, o cartório escreveu Julio. Os pais viraram Germano e Guilhermina. O registro diz até que ele nasceu no Espírito Santo. [7] Tinha chegado com dois anos.\n\n{{obito|O óbito de Julio Knaak, em 1942.}}"
  ],
  [
   "Knaak e Queiroz · Capítulo 6",
