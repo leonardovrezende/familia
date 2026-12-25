@@ -143,6 +143,10 @@ var CASAL=[
   "albertine"
  ]
 ];
+var FALECIDOS=[
+ "Agenor",
+ "Cecília"
+];
 var IRMAOS={
  "jussara": [
   [

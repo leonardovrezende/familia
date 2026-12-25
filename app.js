@@ -278,8 +278,10 @@ poeGer(lembra('geracoes','')||GMAX);poeModo(modo);filtra();rotear();
 
 // Quem é você? Os irmãos de cada geração da linha direta. Meio-irmão fica de fora: só metade da árvore seria dele.
 const QM=$('#quem'),grupos=Object.keys(PAIS).filter(k=>POS[k]?.g<4&&PAIS[k].every(Boolean)).sort((a,b)=>POS[a].g-POS[b].g||POS[b].ramo-POS[a].ramo);
-const grupo=k=>`<section><h2>Filhos de ${PAIS[k].map(q=>prim(nome(q))).join(' e ')}</h2><div>${[nome(k),...irmaos(k).filter(i=>!i[3]&&!/^Menin/.test(i[0])).map(i=>i[0])].map(n=>`<button data-eu="${k}|${prim(n)}" style="--c:${cor(k,.45)}">${n}</button>`).join('')}</div></section>`;
-$('#nomes').innerHTML=grupos.filter(k=>POS[k].g<3).map(grupo).join('')+`<details><summary>Gerações mais antigas${ic('baixo')}</summary>${grupos.filter(k=>POS[k].g>2).map(grupo).join('')}</details>`;
+// Quem já morreu não responde "sou eu": fica à parte, para os descendentes. Quem morreu criança não aparece.
+const crianca=a=>{const m=/(\d{4})–(\d{4})/.exec(a||'');return m&&m[2]-m[1]<15};
+const grupo=(k,vivos)=>{const ns=[[nome(k),vivo(k)],...irmaos(k).filter(i=>!i[3]&&!/^Menin/.test(i[0])&&!crianca(i[1])).map(i=>[i[0],!i[1]&&!i[2]&&!FALECIDOS.includes(i[0])])].filter(n=>n[1]==vivos);return ns.length?`<section><h2>Filhos de ${PAIS[k].map(q=>prim(nome(q))).join(' e ')}</h2><div>${ns.map(([n])=>`<button data-eu="${k}|${prim(n)}" style="--c:${cor(k,.45)}">${n}</button>`).join('')}</div></section>`:''};
+$('#nomes').innerHTML=grupos.map(k=>grupo(k,true)).join('')+`<details><summary>Quem já faleceu e gerações mais antigas${ic('baixo')}</summary>${grupos.map(k=>grupo(k,false)).join('')}</details>`;
 function pergunta(){QM.hidden=false;$('.x',QM).hidden=!aparelho();QM.scrollTop=0;$('h1',QM).focus()}
 $('input',QM).oninput=e=>{const q=lim(e.target.value.trim());$$('[data-eu]',$('#nomes')).forEach(b=>b.hidden=!lim(b.textContent).includes(q));$$('section',QM).forEach(x=>x.hidden=!$('[data-eu]:not([hidden])',x));const d=$('details',QM);d.open=!!q;d.hidden=!$('section:not([hidden])',d);$('.vazio',QM).hidden=!!$('section:not([hidden])',QM)};
 QM.onclick=e=>{const b=e.target.closest('[data-eu]');if(e.target.closest('.x')){QM.hidden=true;$('#marca select').focus()}if(!b)return;aparelho(b.dataset.eu);history.replaceState(null,'','#arvore');recomeca()};
