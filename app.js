@@ -47,7 +47,9 @@ const linhaIrmao=(i,k)=>`<div class="lin irmao">${avIrmao(i,k)}<span><b>${i[0]}<
 const anoDe=s=>+(/\d{4}/.exec(s||'')?.[0]||9999);
 // Quem sabe algo escreve pelo WhatsApp e escolhe Leonardo nos próprios contatos: nenhum número fica no site
 const SITE='https://leonardovrezende.github.io/familia/';
-const conte=(assunto,onde)=>`<a class="conte" href="https://wa.me/?text=${encodeURIComponent(`Oi, Leonardo! É sobre ${assunto}.\n${SITE}#${onde}\n\nO que eu sei: `)}" target="_blank" rel="noopener">${ic('fala')}Contar pelo WhatsApp</a><small>Escolha Leonardo nos seus contatos. Pode mandar foto e documento na mesma conversa. Ele confere tudo antes de pôr no site.</small>`;
+const zap=(msg,rotulo)=>`<a class="conte" href="https://wa.me/?text=${encodeURIComponent('Oi, Leonardo! '+msg)}" target="_blank" rel="noopener">${ic('fala')}${rotulo}</a>`;
+const entrar=()=>`<section class="ajuda"><h3>Falta você, ou alguém?</h3><p>Conte quem é e de quem é filho, que a pessoa entra na árvore.</p>${zap(`Falta gente na árvore da família.\n${SITE}\n\nNome de quem falta: \nPai e mãe: \nIrmãos: \nJá faleceu? `,'Pedir para entrar')}<small>Escolha Leonardo nos seus contatos. De quem está vivo, só o primeiro nome aparece no site.</small></section>`;
+const conte=(assunto,onde)=>`${zap(`É sobre ${assunto}.\n${SITE}#${onde}\n\nO que eu sei: `,'Contar pelo WhatsApp')}<small>Escolha Leonardo nos seus contatos. Pode mandar foto e documento na mesma conversa. Ele confere tudo antes de pôr no site.</small>`;
 const ajuda=k=>`<section class="ajuda"><h3>Você sabe algo sobre ${nome(k).split(' ')[0]}?</h3>${(FALTA[k]||[]).map(q=>`<p>${q}</p>`).join('')}${conte(nome(k)+(P[k].y?` (${P[k].y})`:''),'arvore/pessoa/'+k)}</section>`;
 const gente=ks=>{const q=ks.filter(abre);return q.length?`<div class="gente"><div>${q.slice(0,4).map(av).join('')}</div><p>${juntas(q.map(k=>`<button data-pessoa="${k}">${nome(k)}</button>`))}</p></div>`:''};
 
@@ -193,7 +195,7 @@ function fonte(n){const [t,o,u,ds=[]]=F[n],q=Object.keys(P).filter(k=>abre(k)&&P
  casca('f'+n,{selo:`<span class="av" aria-hidden="true">${n}</span>`,titulo:t,sub:`<small>Fonte ${n}</small>`,corpo:`<p>${o}</p>${u?`<p class="orig"><a href="${u}" target="_blank" rel="noopener">Abrir o original na internet</a></p>`:''}${ds.length?'<h3>No site</h3>'+ds.map(cartao).join(''):''}${q.length?`<h3>Pessoas que citam esta fonte</h3>${q.map(k=>linha(k)).join('')}`:''}`});marca()}
 // O botão de mais: contar qualquer coisa, ou responder ao que falta de cada um
 function acrescentar(){casca('conte',{titulo:'O que você sabe?',sub:'<small>Uma foto, uma certidão ou uma lembrança podem resolver o que os arquivos não respondem.</small>',
- corpo:`<section class="ajuda">${conte('a nossa família','historia')}</section><h3>Perguntas em aberto</h3>${Object.keys(FALTA).filter(k=>pos[k]).sort((a,b)=>pos[a].g-pos[b].g).map(k=>linha(k,FALTA[k][0]).replace(` · ${P[k].y}</small>`,'</small>')).join('')}`});marca()}
+ corpo:`<section class="ajuda">${conte('a nossa família','historia')}</section>${entrar()}<h3>Perguntas em aberto</h3>${Object.keys(FALTA).filter(k=>pos[k]).sort((a,b)=>pos[a].g-pos[b].g).map(k=>linha(k,FALTA[k][0]).replace(` · ${P[k].y}</small>`,'</small>')).join('')}`});marca()}
 $('#soma button').onclick=()=>location.hash=aba+'/conte';
 const km=(a,b)=>Math.hypot(L[a][0]-L[b][0],(L[a][1]-L[b][1])*Math.cos(L[a][0]*Math.PI/180))*111;
 function lugar(n){const l=L[n],f=doLugar(n),ks=[...new Set(f.map(x=>x.k))],an=f.map(x=>x.a).filter(Boolean),ds=[...new Set(f.map(x=>x.d).filter(Boolean))],viz=Object.keys(L).filter(o=>o!=n&&doLugar(o).length&&km(n,o)<45).sort((a,b)=>km(n,a)-km(n,b));
@@ -265,7 +267,7 @@ let larguraAnt=innerWidth;addEventListener('resize',()=>{if(aba=='arvore'&&modo=
 
 // Busca
 const B=$('#busca'),bi=$('input',B),ul=$('ul',B),lim=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();let sel=0,antes;
-const IDX=[...Object.keys(P).filter(abre).map(k=>({n:nome(k),s:[parente(k),P[k].y].filter(Boolean).join(' · '),a:`data-pessoa="${k}"`,i:av(k)})),...Object.keys(IRMAOS).flatMap(k=>IRMAOS[k].map(i=>({n:i[0],s:['Irmãos de '+nome(k),i[1]].filter(Boolean).join(' · '),t:(i[2]||'').replace(CIT,''),a:`data-pessoa="${abre(k)?k:PAIS[k].find(abre)}" data-familia`,i:avIrmao(i,k)}))),...docs.map(k=>({n:D[k].t,s:'Documento · '+D[k].d,a:`data-doc="${k}"`,i:`<span class="av">D</span>`})),...Object.keys(L).map(k=>({n:k,s:'Lugar · '+L[k][2],a:`data-lugar="${k}"`,i:`<span class="av">L</span>`}))];
+const IDX=[...Object.keys(P).filter(abre).map(k=>({n:nome(k),s:[parente(k),P[k].y].filter(Boolean).join(' · '),a:`data-pessoa="${k}"`,i:av(k)})),...Object.keys(IRMAOS).filter(k=>abre(k)||PAIS[k].some(abre)).flatMap(k=>IRMAOS[k].map(i=>({n:i[0],s:['Irmãos de '+nome(k),i[1]].filter(Boolean).join(' · '),t:(i[2]||'').replace(CIT,''),a:`data-pessoa="${abre(k)?k:PAIS[k].find(abre)}" data-familia`,i:avIrmao(i,k)}))),...docs.map(k=>({n:D[k].t,s:'Documento · '+D[k].d,a:`data-doc="${k}"`,i:`<span class="av">D</span>`})),...Object.keys(L).map(k=>({n:k,s:'Lugar · '+L[k][2],a:`data-lugar="${k}"`,i:`<span class="av">L</span>`}))];
 const acha=()=>{const q=lim(bi.value).split(/\s+/).filter(Boolean),r=IDX.filter(x=>q.every(w=>lim(x.n+' '+x.s+' '+(x.t||'')).includes(w))).slice(0,q.length?40:8);sel=0;ul.innerHTML=r.length?r.map((x,i)=>`<li><button class="lin" ${x.a} aria-selected="${!i}">${x.i}<span><b>${x.n}</b><small>${x.s}</small></span></button></li>`).join(''):`<li class="lin"><small>Nada encontrado. Tente só o primeiro nome ou o sobrenome.</small></li>`};
 const abreB=()=>{antes=document.activeElement;B.classList.add('on');bi.value='';acha();bi.focus()},fechaB=()=>{B.classList.remove('on');antes?.focus?.()};
 $('#lupa button').onclick=abreB;bi.oninput=acha;B.addEventListener('click',e=>{if(e.target==B)fechaB();if(e.target.closest('[data-familia]'))secao='familia'});
@@ -282,8 +284,9 @@ const QM=$('#quem'),grupos=Object.keys(PAIS).filter(k=>POS[k]?.g<4&&PAIS[k].ever
 const crianca=a=>{const m=/(\d{4})–(\d{4})/.exec(a||'');return m&&m[2]-m[1]<15};
 const grupo=(k,vivos)=>{const ns=[[nome(k),vivo(k)],...irmaos(k).filter(i=>!i[3]&&!/^Menin/.test(i[0])&&!crianca(i[1])).map(i=>[i[0],!i[1]&&!i[2]&&!FALECIDOS.includes(i[0])])].filter(n=>n[1]==vivos);return ns.length?`<section><h2>Filhos de ${PAIS[k].map(q=>prim(nome(q))).join(' e ')}</h2><div>${ns.map(([n])=>`<button data-eu="${k}|${prim(n)}" style="--c:${cor(k,.45)}">${n}</button>`).join('')}</div></section>`:''};
 $('#nomes').innerHTML=grupos.map(k=>grupo(k,true)).join('')+`<details><summary>Quem já faleceu e gerações mais antigas${ic('baixo')}</summary>${grupos.map(k=>grupo(k,false)).join('')}</details>`;
+$('#falta').innerHTML=entrar();
 function pergunta(){QM.hidden=false;$('.x',QM).hidden=!aparelho();QM.scrollTop=0;$('h1',QM).focus()}
-$('input',QM).oninput=e=>{const q=lim(e.target.value.trim());$$('[data-eu]',$('#nomes')).forEach(b=>b.hidden=!lim(b.textContent).includes(q));$$('section',QM).forEach(x=>x.hidden=!$('[data-eu]:not([hidden])',x));const d=$('details',QM);d.open=!!q;d.hidden=!$('section:not([hidden])',d);$('.vazio',QM).hidden=!!$('section:not([hidden])',QM)};
+$('input',QM).oninput=e=>{const q=lim(e.target.value.trim());$$('[data-eu]',$('#nomes')).forEach(b=>b.hidden=!lim(b.textContent).includes(q));$$('section',$('#nomes')).forEach(x=>x.hidden=!$('[data-eu]:not([hidden])',x));const d=$('details',QM);d.open=!!q;d.hidden=!$('section:not([hidden])',d);$('.vazio',QM).hidden=!!$('section:not([hidden])',$('#nomes'))};
 QM.onclick=e=>{const b=e.target.closest('[data-eu]');if(e.target.closest('.x')){QM.hidden=true;$('#marca select').focus()}if(!b)return;aparelho(b.dataset.eu);history.replaceState(null,'','#arvore');recomeca()};
 QM.onkeydown=e=>{e.stopPropagation();if(e.key=='Escape'&&aparelho())QM.hidden=true};
 // Quem chega por um link que já aponta algo vê primeiro o que lhe mandaram

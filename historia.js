@@ -148,6 +148,11 @@ var FALECIDOS=[
  "Cecília"
 ];
 var IRMAOS={
+ "leonardo": [
+  [
+   "Lucas"
+  ]
+ ],
  "jussara": [
   [
    "Josiane"
