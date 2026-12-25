@@ -24,11 +24,11 @@ body[data-aba=historia]{--bg:#fff}
 .abre select,.escolhe select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font:inherit;color:var(--ink);background:var(--card)}
 .abre:has(:focus-visible),.escolhe:has(:focus-visible){outline:2px solid var(--verde);outline-offset:2px}
 .escolhe{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:44px}.escolhe .i{width:15px;height:15px}
-#lupa{right:var(--b);top:var(--b)}#lupa kbd{font:12px Inter;color:var(--soft)}
+#lupa{right:calc(var(--b) + 60px);top:var(--b)}#soma{right:var(--b);top:var(--b)}#soma button{padding:0}#lupa kbd{font:12px Inter;color:var(--soft)}
 #abas{left:var(--b);bottom:var(--b)}
 #visao,#fatos{top:var(--b);left:50%;transform:translateX(-50%)}
 #dir{position:fixed;z-index:20;right:var(--b);bottom:var(--b);display:flex;gap:10px}#dir .pill{position:relative}#zoom output{min-width:48px;text-align:center;font-variant-numeric:tabular-nums}#zoom button,#cheio button{padding:0}
-#lupa,#dir{transition:opacity .2s}body:has(#painel.on) :is(#lupa,#dir){opacity:0;pointer-events:none;visibility:hidden}
+#lupa,#soma,#dir{transition:opacity .2s}body:has(#painel.on) :is(#lupa,#soma,#dir){opacity:0;pointer-events:none;visibility:hidden}
 /* o que passa sob as barras de cima se desfaz */
 .veu{position:fixed;inset:0 0 auto;height:104px;z-index:15;pointer-events:none;background:linear-gradient(var(--bg),transparent);backdrop-filter:blur(9px);mask:linear-gradient(#000 45%,transparent)}
 :is(#tempo,#historia)::after{content:"";position:fixed;inset:auto 0 0;height:120px;background:linear-gradient(transparent,var(--bg) 75%);z-index:5;pointer-events:none}
@@ -82,7 +82,7 @@ button.lin:hover,button.lin[aria-selected=true]{background:#efefe7}
 @media print{.ajuda{display:none}}
 .caminho{background:#f0efe2;border-radius:14px;margin-bottom:16px;color:#6b6233}.caminho summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;cursor:pointer;list-style:none}.caminho summary::-webkit-details-marker{display:none}.caminho summary .i:last-child{margin-left:auto;transition:transform .2s}.caminho[open] summary .i:last-child{transform:rotate(90deg)}.caminho .lin{color:var(--ink);padding:6px 14px}.caminho button.lin:hover{background:#e7e5d3}
 .bio{font-size:16px;line-height:1.65;color:#3b3f38;margin:20px 0}.aviso+.bio{margin-top:0}
-.tit{display:flex;align-items:center;justify-content:space-between;margin:30px 0 12px}#corpo>.tit:first-child{margin-top:4px}.tit h3{font:400 25px/1.2 var(--serif);letter-spacing:-.02em}.tit button{display:flex;align-items:center;gap:5px;min-height:44px;color:var(--soft);font-size:14px}.tit button:hover{color:var(--ink)}.tit .i{width:14px;height:14px}
+.tit{display:flex;align-items:center;justify-content:space-between;margin:30px 0 12px}#corpo>.tit:first-child{margin-top:4px}.tit h3{font:400 25px/1.2 var(--serif);letter-spacing:-.02em}.tit button{display:flex;align-items:center;gap:5px;min-height:44px;color:var(--soft);font-size:14px}.tit button:hover{color:var(--ink)}.tit .i{width:14px;height:14px}.tit .redondo{justify-content:center;width:44px;border-radius:22px;background:#f0f0e9;color:var(--ink)}.tit .redondo:hover{background:#e6e6dd}.tit .redondo .i{width:18px;height:18px}
 .tira{display:flex;gap:9px;overflow-x:auto;margin:0 -14px 0 0;padding-bottom:8px;scrollbar-width:none}.tira button{flex:none;height:112px;min-width:80px;max-width:156px;background:#ecece5;border-radius:9px;overflow:hidden;display:grid;place-items:center;box-shadow:inset 0 0 0 1px #1d1f1c12}.tira img{display:block;max-width:156px;max-height:112px;transition:transform .25s}.tira button:hover img{transform:scale(1.04)}
 #corpo dl{border-left:1px solid var(--line);margin:4px 0 20px 5px}
 #corpo dl div{position:relative;padding:0 0 18px 20px}

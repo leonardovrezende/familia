@@ -151,8 +151,8 @@ function pessoa(k){const p=P[k],pais=(PAIS[k]||[]).filter(Boolean),filhos=Object
  const tem={vida:1,familia:pais.length+filhos.length+par.length+irmaos(k).length,fontes:p.docs.length+p.fontes.length,notas:p.a},s=tem[secao]?secao:'vida',onde=terra(k),c=caminho(k);
  const gr=(t,l)=>l.length?`<h3>${t}</h3>${l.map(q=>linha(q)).join('')}`:'';
  const lista=(t,l)=>l.length?`<h3>${t}</h3>${l.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('')}`:'';
- const corpo={vida:()=>(c.length>1?`<details class="caminho"><summary>${ic('fio')}Caminho até Leonardo${ic('dir')}</summary>${c.map(q=>linha(q)).join('')}</details>`:'')+(pos[k]?.prov?`<p class="aviso">Ligação provável com a família: ainda falta um documento que a prove.</p>`:'')+(BIO[k]?`<p class="bio">${cita(BIO[k])}</p>`:'')+(FALTA[k]&&p.vida.length>1?`<button class="falta">${ic('fala')}${conta(FALTA[k].length,'pergunta','perguntas')} em aberto: você sabe?</button>`:'')
-   +tira(p.docs,`<button data-ir="fontes">${conta(p.docs.length,'imagem','imagens')}${ic('dir')}</button>`)+(p.vida.length?`<div class="tit"><h3>Fatos da vida</h3></div><ol class="vida">${p.vida.map(evento).join('')}</ol>`:'')+(p.fatos.length?`<div class="tit"><h3>Outros dados</h3></div><dl>${p.fatos.map(([a,b])=>`<div><dt>${a}</dt><dd>${cita(b)}</dd></div>`).join('')}</dl>`:''),
+ const corpo={vida:()=>(c.length>1?`<details class="caminho"><summary>${ic('fio')}Caminho até Leonardo${ic('dir')}</summary>${c.map(q=>linha(q)).join('')}</details>`:'')+(pos[k]?.prov?`<p class="aviso">Ligação provável com a família: ainda falta um documento que a prove.</p>`:'')+(BIO[k]?`<p class="bio">${cita(BIO[k])}</p>`:'')+(FALTA[k]&&p.vida.length>1?`<button class="falta" data-ajuda>${ic('fala')}${conta(FALTA[k].length,'pergunta','perguntas')} em aberto: você sabe?</button>`:'')
+   +tira(p.docs,`<button data-ir="fontes">${conta(p.docs.length,'imagem','imagens')}${ic('dir')}</button>`)+(p.vida.length?`<div class="tit"><h3>Fatos da vida</h3><button class="redondo" data-ajuda aria-label="Acrescentar o que você sabe">${ic('mais')}</button></div><ol class="vida">${p.vida.map(evento).join('')}</ol>`:'')+(p.fatos.length?`<div class="tit"><h3>Outros dados</h3></div><dl>${p.fatos.map(([a,b])=>`<div><dt>${a}</dt><dd>${cita(b)}</dd></div>`).join('')}</dl>`:''),
   familia:()=>gr('Pais',pais)+lista('Irmãos',irmaos(k).map(i=>[anoDe(i[1]),linhaIrmao(i,k)]))+gr(par.length>1?'Cônjuges':'Cônjuge',par)+lista('Filhos',filhos.flatMap(f=>[[anoDe(P[f].y),linha(f)],...filhosDe(k,f).map(i=>[anoDe(i[1]),linhaIrmao(i,f)])])),
   fontes:()=>p.docs.map(cartao).join('')+(p.fontes.some(n=>semDoc(n,p.docs))?`<h3>${p.docs.length?'Outras fontes':'Fontes'}</h3>`:'')+p.fontes.filter(n=>semDoc(n,p.docs)).map(n=>`<button class="lin" data-fonte="${n}"><span class="av">${n}</span><span><b>${F[n][0]}</b><small>${F[n][1]}</small></span>${ic('dir')}</button>`).join(''),
   notas:()=>`<p class="bio">${cita(p.a)}</p>`}[s]();
@@ -160,10 +160,14 @@ function pessoa(k){const p=P[k],pais=(PAIS[k]||[]).filter(Boolean),filhos=Object
   acoes:`<div class="acoes"><button data-mostra="${k}">${ic('ramo')}Mostrar na árvore</button>${onde?`<button data-lugar="${onde}">${ic('pino')}Ver no mapa</button>`:''}</div>`,
   abas:`<div class="gruda"><div class="seg">${[['vida','Vida'],['familia','Família'],['fontes','Fontes'],['notas','Notas']].filter(a=>tem[a[0]]).map(([a,b])=>`<button data-ir="${a}" aria-pressed="${a==s}">${b}</button>`).join('')}</div></div>`});
  $$('[data-ir]',PN).forEach(b=>b.onclick=()=>{secao=b.dataset.ir;pessoa(k)});marca(k);
- const at=$('.falta',PN);if(at)at.onclick=()=>$('.ajuda',PN).scrollIntoView({behavior:calmo?'auto':'smooth',block:'center'});
+ $$('[data-ajuda]',PN).forEach(b=>b.onclick=()=>$('.ajuda',PN).scrollIntoView({behavior:calmo?'auto':'smooth',block:'center'}));
  $('[data-mostra]',PN).onclick=()=>{location.hash='arvore'+(peq()?'':'/pessoa/'+k);setTimeout(()=>naArvore(k),60)}}
 function fonte(n){const [t,o,u,ds=[]]=F[n],q=Object.keys(P).filter(k=>abre(k)&&P[k].fontes.includes(n));
  casca('f'+n,{selo:`<span class="av" aria-hidden="true">${n}</span>`,titulo:t,sub:`<small>Fonte ${n}</small>`,corpo:`<p>${o}</p>${u?`<p class="orig"><a href="${u}" target="_blank" rel="noopener">Abrir o original na internet</a></p>`:''}${ds.length?'<h3>No site</h3>'+ds.map(cartao).join(''):''}${q.length?`<h3>Pessoas que citam esta fonte</h3>${q.map(k=>linha(k)).join('')}`:''}`});marca()}
+// O botão de mais: contar qualquer coisa, ou responder ao que falta de cada um
+function acrescentar(){casca('conte',{titulo:'O que você sabe?',sub:'<small>Uma foto, uma certidão ou uma lembrança podem resolver o que os arquivos não respondem.</small>',
+ corpo:`<section class="ajuda">${conte('a nossa família','historia')}</section><h3>Perguntas em aberto</h3>${Object.keys(FALTA).sort((a,b)=>pos[a].g-pos[b].g).map(k=>linha(k,FALTA[k][0]).replace(` · ${P[k].y}</small>`,'</small>')).join('')}`});marca()}
+$('#soma button').onclick=()=>location.hash=aba+'/conte';
 const km=(a,b)=>Math.hypot(L[a][0]-L[b][0],(L[a][1]-L[b][1])*Math.cos(L[a][0]*Math.PI/180))*111;
 function lugar(n){const l=L[n],f=doLugar(n),ks=[...new Set(f.map(x=>x.k))],an=f.map(x=>x.a).filter(Boolean),ds=[...new Set(f.map(x=>x.d).filter(Boolean))],viz=Object.keys(L).filter(o=>o!=n&&doLugar(o).length&&km(n,o)<45).sort((a,b)=>km(n,a)-km(n,b));
  casca('l'+n,{titulo:n,topo:viz.length?`<label class="escolhe"><span>${conta(viz.length,'lugar próximo','lugares próximos')}</span>${ic('baixo')}<select aria-label="Lugares próximos">${viz.map(o=>`<option>${o}</option>`).join('')}</select></label>`:'<div></div>',
@@ -224,8 +228,8 @@ function barras(){document.body.dataset.aba=aba;const ve=(id,s)=>$(id).hidden=!s
 const mostra=v=>$('#zoom output').textContent=Math.round(v*100)+'%';
 function rotear(){const [a,t,q]=decodeURIComponent(location.hash.slice(1)).split('/'),n=['arvore','documentos','tempo','lugares','historia'].includes(a)?a:'arvore';
  if(n!=aba){aba=n;$$('.tela').forEach(s=>s.classList.toggle('on',s.id==n));$$('#abas button').forEach(b=>b.dataset.a==n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));barras();dica.style.opacity=0;if(n=='arvore')cabeA();if(n=='lugares')vaiMapa()}
- if(t!='doc'&&t!='par')V.classList.remove('on');PR.classList.remove('on');if(!['pessoa','lugar','fonte'].includes(t)){PN.classList.remove('on');naTela='';marca()}
- if(t=='doc'&&D[q])doc(q);if(t=='par'){const c=C.find(c=>c[0]+'+'+c[2]==q);if(c)compara(c)}if(t=='pessoa'&&P[q]&&abre(q))pessoa(q);if(t=='lugar'&&L[q])lugar(q);if(t=='fonte'&&F[q])fonte(q)}
+ if(t!='doc'&&t!='par')V.classList.remove('on');PR.classList.remove('on');if(!['pessoa','lugar','fonte','conte'].includes(t)){PN.classList.remove('on');naTela='';marca()}
+ if(t=='doc'&&D[q])doc(q);if(t=='par'){const c=C.find(c=>c[0]+'+'+c[2]==q);if(c)compara(c)}if(t=='pessoa'&&P[q]&&abre(q))pessoa(q);if(t=='lugar'&&L[q])lugar(q);if(t=='fonte'&&F[q])fonte(q);if(t=='conte')acrescentar()}
 addEventListener('hashchange',rotear);
 $$('#abas button').forEach(b=>b.onclick=()=>location.hash=b.dataset.a);$('#baixar button').onclick=()=>print();
 $$('#zoom button,#cheio button').forEach(b=>b.onclick=()=>{const z=+b.dataset.z;if(zg[aba])return zoomG(z);z?(aba=='lugares'?pL:pA).perto(z):aba=='lugares'?vaiMapa(1):cabeA(1)});
