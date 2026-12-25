@@ -67,7 +67,7 @@ for(const k in pos){const {g,a0,a1,prov}=pos[k];if(!g)continue;const r0=R[g-1],r
  if(g<3){const r=(r0+r1)/2;defs+=`<path id="c-${k}" d="M${xy(r-6,a0)}A${r-6} ${r-6} 0 ${gr} 1 ${xy(r-6,a1)}"/>`;const l=quebra(nome(k),Math.min(18,Math.floor((a1-a0)*Math.PI/180*(r0+r1)/2/5.4)));t=`<text class="longe" font-size="${g==1?25:23}" style="dominant-baseline:auto"><textPath href="#c-${k}" startOffset="50%">${nome(k).split(' ')[0]}</textPath></text><g class="perto" transform="rotate(${am}) translate(0 ${-r})">${l.map((s,i)=>`<text font-size="11" y="${((i-(l.length-1)/2)*12.5).toFixed(1)}">${s}</text>`).join('')}</g>`}
  else{const r=(r0+r1)/2,l=quebra(nome(k),14),fs=l.length>2&&a1-a0<12?14.5:16.5,lh=fs*1.12,y=(P[k].y||'').replace('n. por volta de ','c. ').replace('n. ','n. '),h=l.length*lh+(y?14:0),rot=am<-12?90:-90;
   t=`<g transform="rotate(${am}) translate(0 ${-r}) rotate(${rot})">${l.map((s,i)=>`<text font-size="${fs}" y="${(-h/2+lh*(i+.5)).toFixed(1)}">${s}</text>`).join('')}${y?`<text class="ano" y="${(h/2-6).toFixed(1)}">${y}</text>`:''}</g>`}
- html+=`<g class="g" data-g="${g}" data-ramo="${pos[k].ramo}" ${abre(k)?`data-k="${k}" data-pessoa="${k}" tabindex="0" role="button"`:''} data-n="${nome(k)}${prov?' (provável)':''}" aria-label="${nome(k)}, ${parente(k)}"><path class="set" d="${d}" fill="${cor(k)}"/>${prov?`<path class="prov" d="${d}" fill="url(#risco)"/>`:''}${t}</g>`}
+ html+=`<g class="g" data-q="${k}" data-g="${g}" data-ramo="${pos[k].ramo}" ${abre(k)?`data-k="${k}" data-pessoa="${k}" tabindex="0" role="button"`:''} data-n="${nome(k)}${prov?' (provável)':''}" aria-label="${nome(k)}, ${parente(k)}"><path class="set" d="${d}" fill="${cor(k)}"/>${prov?`<path class="prov" d="${d}" fill="url(#risco)"/>`:''}${t}</g>`}
 GA.innerHTML=`<defs>${defs}</defs>${html}<g class="g"><text font-size="23" dominant-baseline="central">Leonardo</text></g>`;
 const pA=panzoom($('#arvore .palco'),s=>{GA.setAttribute('transform',`translate(${s.x} ${s.y}) scale(${s.k})`);GA.classList.toggle('de-perto',s.k/baseA>1.6);mostra(s.k/baseA)},()=>.15,()=>5);
 // Enquadra as pessoas escolhidas, ou o leque todo, no espaço que as barras e o painel deixam livre
@@ -77,21 +77,24 @@ const setores=f=>$$('.g[data-g] .set',GA).filter(e=>{const d=e.parentNode.datase
 let geracoes=Math.max(...Object.values(pos).map(p=>p.g));
 // Ramo escolhido no título ('' é a família toda): vale até escolher outro, ver tudo ou ir a alguém de fora dele
 let ramo=lembra('ramo','');const poeRamo=v=>{ramo=v;guarda('ramo',v);titulo()};
-const titulo=()=>{const e=$('#marca select'),v=aba=='arvore'&&modo=='leque'?ramo:'';e.value=v;$('#marca span').textContent=v?'Família '+e.selectedOptions[0].text:'Minha família';
- // Esmaece os outros ramos. No primeiro anel, o pai leva aos ramos 0 e 1 e a mãe, aos outros.
- const pai=$('.g[data-g="1"]',GA);$$('.g[data-g]',GA).forEach(x=>x.classList.toggle('fora',v!=''&&(x.dataset.g==1?(x==pai)!=(v<2):x.dataset.ramo!=v)))};
+// No primeiro anel, o pai leva aos ramos 0 e 1 e a mãe, aos outros
+const doRamo=(k,v)=>v===''||(pos[k].g==1?(k=='vanderlei')==(v<2):pos[k].ramo==v);
+// Na árvore, o título diz o ramo: o leque esmaece os outros, e a lista os esconde
+const titulo=()=>{const e=$('#marca select'),v=aba=='arvore'?ramo:'';e.value=v;$('#marca span').textContent=v?'Família '+e.selectedOptions[0].text:'Minha família';
+ $$('.g[data-q]',GA).forEach(x=>x.classList.toggle('fora',!doRamo(x.dataset.q,v)));
+ $$('#lista [data-q]').forEach(x=>x.hidden=!doRamo(x.dataset.q,v));$$('#lista section').forEach(x=>x.hidden=!$('[data-q]:not([hidden])',x))};
 function cabeA(an){if(modo!='leque')return;baseA=enquadrA(setores())[2];const q=enquadrA(setores(ramo&&(d=>d.g>1&&d.ramo==ramo)));an?pA.vai(...q):pA.set(...q)}
 const abreLeque=()=>{if(modo!='leque'){guarda('modo','leque');poeModo('leque');cabeA()}};
 const naArvore=k=>{if(ramo&&(pos[k].g<2||pos[k].ramo!=ramo))poeRamo('');abreLeque();if(pos[k].g>geracoes)poeGer(7);const e=$(`.g[data-k=${k}] .set`,GA);if(e)pA.vai(...enquadrA([e],baseA*2.4))};
 const poeGer=n=>{geracoes=+n;$$('.g[data-g]',GA).forEach(e=>e.style.display=e.dataset.g>geracoes?'none':'');$('#ger select').value=n;$('#ger span').textContent=conta(geracoes,'geração','gerações')};
 const dica=$('#dica');GA.addEventListener('pointermove',e=>{const g=e.target.closest('.g[data-n]');dica.style.opacity=g&&e.pointerType=='mouse'?1:0;if(g){dica.textContent=g.dataset.n;dica.style.left=e.clientX+'px';dica.style.top=e.clientY+'px'}});GA.addEventListener('pointerleave',()=>dica.style.opacity=0);
 // Lista
-{const t=['','Pais','Avós','Bisavós','Trisavós','Tetravós','Pentavós','Hexavós'];$('#lista>div').innerHTML=t.map((n,g)=>g?`<h2>${n}</h2>`+Object.keys(pos).filter(k=>pos[k].g==g).map(k=>linha(k,pos[k].prov?'provável':'')).join(''):'').join('')}
+{const t=['','Pais','Avós','Bisavós','Trisavós','Tetravós','Pentavós','Hexavós'];$('#lista>div').innerHTML=t.map((n,g)=>g?`<section><h2>${n}</h2>${Object.keys(pos).filter(k=>pos[k].g==g).map(k=>`<div data-q="${k}">${linha(k,pos[k].prov?'provável':'')}</div>`).join('')}</section>`:'').join('')}
 let modo=lembra('modo',peq()?'lista':'leque');const poeModo=m=>{modo=m;$('#arvore').classList.toggle('lista',m=='lista');const e=$('#modo select');e.value=m;$('#modo span').textContent=e.selectedOptions[0].text;barras()};
 $('#modo select').onchange=e=>{guarda('modo',e.target.value);poeModo(e.target.value);if(modo=='leque')cabeA()};
 $('#ger select').innerHTML=Array.from({length:geracoes-1},(_,i)=>`<option value="${geracoes-i}">${geracoes-i} gerações</option>`).join('');$('#ger select').onchange=e=>{guarda('geracoes',e.target.value);poeGer(e.target.value);cabeA(1)};
-// O título abre os ramos da família: cada um leva ao seu pedaço do leque
-$('#marca select').onchange=e=>{const v=e.target.value;location.hash='arvore';setTimeout(()=>{poeRamo(v);poeGer(7);modo=='leque'?cabeA(1):abreLeque();barras()},60)};
+// O título abre os ramos da família, na forma em que a árvore estiver
+$('#marca select').onchange=e=>{const v=e.target.value;location.hash='arvore';setTimeout(()=>{poeRamo(v);poeGer(7);cabeA(1);$('#lista').scrollTop=0},60)};
 
 // Documentos
 $('#galeria').innerHTML=docs.map((k,i)=>`<button class="peca" data-doc="${k}" style="--r:${[-1.2,.7,-.5,1.1,-.8,.4][i%6]}deg"><img src="img/mini/${D[k].f}.jpg" alt=""><span><b>${D[k].t}</b><small>${D[k].d}</small></span></button>`).join('');

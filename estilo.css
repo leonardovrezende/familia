@@ -53,7 +53,7 @@ body[data-aba=historia]{--bg:#fff}
 #lista{display:none;position:absolute;inset:0}
 .lista #lista{display:block}.lista .palco,.lista .legenda{display:none}
 #lista>div,#busca ul{max-width:640px;margin:auto}
-#lista h2{font:500 26px/1.2 var(--serif);letter-spacing:-.02em;margin:40px 0 8px}#lista h2:first-child{margin-top:0}
+#lista h2{font:500 26px/1.2 var(--serif);letter-spacing:-.02em;margin:40px 0 8px}#lista section:first-child h2{margin-top:0}
 .lin{display:flex;gap:14px;align-items:center;width:100%;min-height:60px;padding:8px;border-radius:14px}
 button.lin:hover,button.lin[aria-selected=true]{background:#efefe7}
 .lin b{display:block;font-weight:500}.lin small{color:var(--soft);display:block;font-size:13px}
