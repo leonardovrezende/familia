@@ -2,6 +2,8 @@ const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelecto
 const ic=n=>`<svg class="i" aria-hidden="true"><use href="#${n}-i"/></svg>`;
 const nome=k=>P[k].n,vivo=k=>VIVOS.includes(k),abre=k=>P[k]&&P[k].f&&!vivo(k);
 const docs=Object.keys(D),peq=()=>innerWidth<=820,calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// O que se escolhe na tela continua valendo ao recarregar a página
+const guarda=(k,v)=>{try{sessionStorage.setItem(k,v)}catch{}},lembra=(k,padrao)=>{try{return sessionStorage.getItem(k)??padrao}catch{return padrao}};
 const LADO=['pai','mãe'];
 const juntas=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a.at(-1),conta=(n,u,v)=>n+' '+(n==1?u:v);
 const ini=k=>letras(nome(k));
@@ -70,15 +72,15 @@ const livre=()=>innerWidth-(peq()||!PN.classList.contains('on')?0:PN.offsetWidth
 const setores=f=>$$('.g[data-g] .set',GA).filter(e=>{const d=e.parentNode.dataset;return d.g<=geracoes&&(!f||f(d))});
 let geracoes=Math.max(...Object.values(pos).map(p=>p.g));
 function cabeA(an){if(modo!='leque')return;const q=enquadrA(setores());baseA=q[2];an?pA.vai(...q):pA.set(...q)}
-const abreLeque=()=>{if(modo!='leque'){poeModo('leque');cabeA()}};
+const abreLeque=()=>{if(modo!='leque'){guarda('modo','leque');poeModo('leque');cabeA()}};
 const naArvore=k=>{abreLeque();if(pos[k].g>geracoes)poeGer(7);const e=$(`.g[data-k=${k}] .set`,GA);if(e)pA.vai(...enquadrA([e],baseA*2.4))};
 const poeGer=n=>{geracoes=+n;$$('.g[data-g]',GA).forEach(e=>e.style.display=e.dataset.g>geracoes?'none':'');$('#ger select').value=n;$('#ger span').textContent=conta(geracoes,'geração','gerações')};
 const dica=$('#dica');GA.addEventListener('pointermove',e=>{const g=e.target.closest('.g[data-n]');dica.style.opacity=g&&e.pointerType=='mouse'?1:0;if(g){dica.textContent=g.dataset.n;dica.style.left=e.clientX+'px';dica.style.top=e.clientY+'px'}});GA.addEventListener('pointerleave',()=>dica.style.opacity=0);
 // Lista
 {const t=['','Pais','Avós','Bisavós','Trisavós','Tetravós','Pentavós','Hexavós'];$('#lista>div').innerHTML=t.map((n,g)=>g?`<h2>${n}</h2>`+Object.keys(pos).filter(k=>pos[k].g==g).map(k=>linha(k,pos[k].prov?'provável':'')).join(''):'').join('')}
-let modo=peq()?'lista':'leque';const poeModo=m=>{modo=m;$('#arvore').classList.toggle('lista',m=='lista');const e=$('#modo select');e.value=m;$('#modo span').textContent=e.selectedOptions[0].text;barras()};
-$('#modo select').onchange=e=>{poeModo(e.target.value);if(modo=='leque')cabeA()};
-$('#ger select').innerHTML=Array.from({length:geracoes-1},(_,i)=>`<option value="${geracoes-i}">${geracoes-i} gerações</option>`).join('');$('#ger select').onchange=e=>{poeGer(e.target.value);cabeA(1)};
+let modo=lembra('modo',peq()?'lista':'leque');const poeModo=m=>{modo=m;$('#arvore').classList.toggle('lista',m=='lista');const e=$('#modo select');e.value=m;$('#modo span').textContent=e.selectedOptions[0].text;barras()};
+$('#modo select').onchange=e=>{guarda('modo',e.target.value);poeModo(e.target.value);if(modo=='leque')cabeA()};
+$('#ger select').innerHTML=Array.from({length:geracoes-1},(_,i)=>`<option value="${geracoes-i}">${geracoes-i} gerações</option>`).join('');$('#ger select').onchange=e=>{guarda('geracoes',e.target.value);poeGer(e.target.value);cabeA(1)};
 // O título abre os ramos da família: cada um leva ao seu pedaço do leque
 {const e=$('#marca select');e.selectedIndex=-1;e.onchange=()=>{const v=e.value;e.selectedIndex=-1;location.hash='arvore';setTimeout(()=>{abreLeque();poeGer(7);v==''?cabeA(1):pA.vai(...enquadrA(setores(d=>d.g>1&&d.ramo==v)))},60)}}
 
@@ -86,7 +88,8 @@ $('#ger select').innerHTML=Array.from({length:geracoes-1},(_,i)=>`<option value=
 $('#galeria').innerHTML=docs.map((k,i)=>`<button class="peca" data-doc="${k}" style="--r:${[-1.2,.7,-.5,1.1,-.8,.4][i%6]}deg"><img src="img/mini/${D[k].f}.jpg" alt=""><span><b>${D[k].t}</b><small>${D[k].d}</small></span></button>`).join('');
 
 $('#rol').innerHTML=docs.map(k=>`<button class="lin" data-doc="${k}"><img src="img/trecho/${D[k].f}.jpg" alt=""><span><b>${D[k].t}</b><small>${D[k].d}</small></span>${ic('dir')}</button>`).join('');
-$$('#visao button').forEach(b=>{b.onclick=()=>{$('#documentos').classList.toggle('rol',b.dataset.v=='rol');$$('#visao button').forEach(o=>o.setAttribute('aria-pressed',o==b));barras()};b.setAttribute('aria-pressed',b.dataset.v=='galeria')});
+const poeVisao=v=>{$('#documentos').classList.toggle('rol',v=='rol');$$('#visao button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v))};poeVisao(lembra('visao','galeria'));
+$$('#visao button').forEach(b=>b.onclick=()=>{guarda('visao',b.dataset.v);poeVisao(b.dataset.v);barras()});
 
 let zg={documentos:1,tempo:1};const zoomG=f=>{const z=zg[aba]=f?Math.min(2.2,Math.max(.55,zg[aba]*f)):1;$(aba=='tempo'?'#linha':'#galeria').style.setProperty('--g',z);mostra(z)};
 
@@ -94,7 +97,8 @@ let zg={documentos:1,tempo:1};const zoomG=f=>{const z=zg[aba]=f?Math.min(2.2,Mat
 const semDia=t=>t[1]=='por volta'?'data aproximada':t[1];
 const historias=T.map((t,i)=>`<li><div class="ano">${i&&T[i-1][0]==t[0]?'':t[0]}${t[1]?`<time>${semDia(t)}</time>`:''}</div><div class="fio"></div><div class="img">${t[4]?`<button data-doc="${t[4]}" aria-label="Abrir: ${D[t[4]].t}"><img src="img/trecho/${D[t[4]].f}.jpg" alt=""></button>`:''}</div><div class="tx"><h2>${t[2]}</h2><p>${cita(t[3])}</p>${gente(t[5])}</div></li>`).join('');
 const todos=VIDA.map((t,i)=>`<li class="curto"><div class="ano">${i&&VIDA[i-1][0]==t[0]?'':t[0]}</div><div class="fio"></div><div class="tx"><time>${[semDia(t),t[6]].filter(Boolean).join(' · ')}</time><b>${t[2]}</b><p>${cita(t[3])}</p>${refDoc(t[4])}${gente(t[5])}</div></li>`).join('');
-$$('#fatos button').forEach(b=>b.onclick=()=>{$('#linha').innerHTML=b.dataset.v=='todos'?todos:historias;$('#tempo').scrollTop=0;$$('#fatos button').forEach(o=>o.setAttribute('aria-pressed',o==b))});$('#linha').innerHTML=historias;
+const poeFatos=v=>{$('#linha').innerHTML=v=='todos'?todos:historias;$('#tempo').scrollTop=0;$$('#fatos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v))};poeFatos(lembra('fatos','historias'));
+$$('#fatos button').forEach(b=>b.onclick=()=>{guarda('fatos',b.dataset.v);poeFatos(b.dataset.v)});
 
 // Lugares
 const GM=$('#lugares .palco g'),merc=(la,lo)=>[lo*10,-Math.log(Math.tan(Math.PI/4+la*Math.PI/360))*1800/Math.PI];
@@ -233,4 +237,4 @@ addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='
  if(B.classList.contains('on')){const b=$$('button',ul);if(e.key=='Escape')fechaB();if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();sel=(sel+(e.key=='ArrowDown'?1:-1)+b.length)%b.length;b.forEach((x,i)=>x.setAttribute('aria-selected',i==sel));b[sel]?.scrollIntoView({block:'nearest'})}if(e.key=='Enter'&&document.activeElement==bi)b[sel]?.click();return}
  if(e.key=='Escape'&&location.hash.includes('/'))fecha();if(V.classList.contains('on')&&!PR.classList.contains('on')){if(e.key=='ArrowLeft')passa(-1);if(e.key=='ArrowRight')passa(1)}
  if((e.key=='Enter'||e.key==' ')&&e.target.matches?.('.g[data-k],a[data-pessoa],a[data-fonte]')){e.preventDefault();const d=e.target.dataset;d.fonte?nav('fonte',d.fonte):nav('pessoa',d.pessoa)}});
-poeGer(geracoes);poeModo(modo);$$('#fatos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v=='historias'));rotear();
+poeGer(lembra('geracoes',geracoes));poeModo(modo);rotear();
