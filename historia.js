@@ -143,6 +143,594 @@ var CASAL=[
   "albertine"
  ]
 ];
+var IRMAOS={
+ "vanderlei": [
+  [
+   "Wilson"
+  ],
+  [
+   "Joice"
+  ],
+  [
+   "Jane"
+  ],
+  [
+   "Washington"
+  ]
+ ],
+ "angelina": [
+  [
+   "Desolina"
+  ],
+  [
+   "Anízio"
+  ],
+  [
+   "Norberto"
+  ],
+  [
+   "Paulina"
+  ],
+  [
+   "Adália"
+  ],
+  [
+   "Geni"
+  ],
+  [
+   "Santa"
+  ],
+  [
+   "Anilha",
+   "n. 1945",
+   "Já morreu, como conta a família. [19]"
+  ]
+ ],
+ "homero": [
+  [
+   "Celso"
+  ],
+  [
+   "Zeca"
+  ],
+  [
+   "Holanda"
+  ],
+  [
+   "Teresinha"
+  ],
+  [
+   "Penha"
+  ]
+ ],
+ "olinda": [
+  [
+   "Agenor"
+  ],
+  [
+   "Maria de Lourdes"
+  ],
+  [
+   "Elza"
+  ],
+  [
+   "Cecília"
+  ],
+  [
+   "Menina sem nome",
+   "1946",
+   "Nasceu morta em Lagoa, Serra Pelada. [99]"
+  ]
+ ],
+ "jose": [
+  [
+   "Maria Vitorio",
+   "1942–1943",
+   "Morreu aos oito meses, em Santa Maria, Ibiraçu. [87]"
+  ],
+  [
+   "Ismael Vitorio",
+   "1945–1946",
+   "Morreu aos nove meses, em Cachoeiro Comprido. [27]"
+  ]
+ ],
+ "josesev": [
+  [
+   "Sebastião Severino Rezende",
+   "c. 1909–1946",
+   "Lavrador em São Luiz, Afonso Cláudio. [95]"
+  ],
+  [
+   "Ernestino José de Rezende",
+   "n. 1917",
+   "Casou em 1943 com Lydia Honorato Lamas. [163]"
+  ],
+  [
+   "Manuel Severino de Rezende",
+   "",
+   "Comerciante. Casou em 1951 com Menária Ferreira Pinto. [162]"
+  ]
+ ],
+ "eponina": [
+  [
+   "Maria Rosa",
+   "1914–1998",
+   "Morreu em Angra dos Reis. [79]"
+  ],
+  [
+   "Homero de Moura",
+   "1931–1932",
+   "Morreu bebê, em Bom Destino, Itaguaçu. [78]"
+  ],
+  [
+   "Reinaldo Lopes de Moura",
+   "1939–1946",
+   "Morreu aos 6 anos, em Joatuba. [77]"
+  ]
+ ],
+ "albertok": [
+  [
+   "Henrique Krüger",
+   "n. 1915",
+   "Casou em 1932. Ligação provável. [70]"
+  ]
+ ],
+ "hulda": [
+  [
+   "Mathilde Wolfgramm",
+   "n. 1907",
+   "Casou em 1944 com Ricardo Knaak, irmão de Gustavo. [35]"
+  ],
+  [
+   "Alberto Wolfgramm",
+   "",
+   "Casou em 1943, em Afonso Cláudio. [68]"
+  ]
+ ],
+ "gustavo": [
+  [
+   "Hermann Knaak",
+   "n. 1890",
+   "No Brasil, Germano. Casou em 1914 com Ida Pfefferkorn. [152]"
+  ],
+  [
+   "Ricardo Knaak",
+   "n. 1896",
+   "Casou em 1916 com Emília Luxinger e em 1944 com Mathilde Wolfgramm. [35, 153]"
+  ],
+  [
+   "Emil Knaak",
+   "n. 1899",
+   "No Brasil, provavelmente Emílio. [16]"
+  ],
+  [
+   "Helene Knaak",
+   "n. 1900",
+   "Casou em 1924 com Otto Pfefferkorn, irmão de Ida. [16, 154]"
+  ],
+  [
+   "Franz Knaak",
+   "n. 1903",
+   " [16]"
+  ],
+  [
+   "Johann Knaak",
+   "n. 1908",
+   " [16]"
+  ],
+  [
+   "Florenz Knaak",
+   "n. 1911",
+   " [16]"
+  ],
+  [
+   "Martin Knaak",
+   "n. 1920",
+   " [16]"
+  ]
+ ],
+ "francisca": [
+  [
+   "Ana Queiroz",
+   "n. 1905",
+   " [75]"
+  ],
+  [
+   "Manoel Martins de Queiroz",
+   "n. 1911",
+   "Ele mesmo se registrou, em 1946. [165]"
+  ],
+  [
+   "João Queiroz",
+   "n. 1916",
+   " [63]"
+  ],
+  [
+   "Martins Queiroz",
+   "n. 1919",
+   "Casou em 1945, em Itapina. [65]"
+  ],
+  [
+   "Angelina Queiroz",
+   "",
+   "Casou em 1941 com Antonio Augusto Rapaske. Ligação provável. [143]"
+  ]
+ ],
+ "julius": [
+  [
+   "Albert Knaack",
+   "c. 1860–1929",
+   "Veio no Gutenberg com os pais. Morreu em 25 de Julho, Santa Teresa. [37, 102]"
+  ],
+  [
+   "Hermann Knaack",
+   "n. por volta de 1861",
+   "Veio no Gutenberg com os pais. [37, 59]"
+  ],
+  [
+   "Bertha Knaack",
+   "n. 1864",
+   "Veio no Gutenberg com os pais. [29, 37]"
+  ],
+  [
+   "Hermann Gustav Albert Knaak",
+   "1869",
+   "Morreu bebê, semanas antes da viagem. [29]"
+  ],
+  [
+   "Carl Ludwig Knaak",
+   "n. 1873",
+   "Casou em 1895 com Albertine Braun. Ligação provável. [113]"
+  ],
+  [
+   "Franz Knaak",
+   "",
+   "Casou em 1893. [59, 114]"
+  ],
+  [
+   "Auguste Knaak",
+   "n. por volta de 1876",
+   "Casou em 1893 e, viúva, de novo em 1901. [59, 114]"
+  ],
+  [
+   "Bernhard Knaak",
+   "n. por volta de 1878",
+   "Casou em 1899 com Sidonia Gürtler. [34, 59]"
+  ],
+  [
+   "Valentin Knaak",
+   "n. por volta de 1879",
+   "Casou em 1905. [59, 114]"
+  ],
+  [
+   "Marie Knaak",
+   "",
+   "Casou em 1901. Ligação provável. [114]"
+  ],
+  [
+   "Anna Knaak",
+   "",
+   "Casou em 1902. Ligação provável. [114]"
+  ]
+ ],
+ "luise": [
+  [
+   "Ricardo Plaster",
+   "n. 1868",
+   "Filho de Bertha, de antes do casamento com Hugo. Casou em 1891, com Julius Knaak por testemunha. [59, 73]",
+   "mãe"
+  ],
+  [
+   "Ida Ahnert",
+   "n. 1872",
+   "Casou em 1890 com Georg Karl Schultz. [59, 126]"
+  ],
+  [
+   "Maria Ahnert",
+   "n. 1874",
+   " [59]"
+  ],
+  [
+   "Helene Ahnert",
+   "n. 1876",
+   "Casou em 1897 com Emil Ebert. [59, 110]"
+  ],
+  [
+   "Wilhelmine Ahnert",
+   "n. 1878",
+   "Casou em 1899 com Wilhelm Peter. [110]"
+  ],
+  [
+   "Otto Ahnert",
+   "1880–1964",
+   "Casou em 1899 com Mathilde Peter. Morreu em Rio Bananal. [106, 110]"
+  ],
+  [
+   "João Ahnert",
+   "n. 1882",
+   " [16]"
+  ]
+ ],
+ "margarida": [
+  [
+   "Pedro Verdun",
+   "",
+   "Filho do primeiro casamento de Maria. [59]",
+   "mãe"
+  ],
+  [
+   "Luiza Verdun",
+   "n. 1874",
+   "Filha do primeiro casamento de Maria. [59]",
+   "mãe"
+  ],
+  [
+   "Luiz Babilon",
+   "n. 1880",
+   " [60]"
+  ],
+  [
+   "Mathias Babilon Filho",
+   "1886–1965",
+   "Morreu em Ibituba, Baixo Guandu. [64, 158]"
+  ],
+  [
+   "José Babilon",
+   "n. 1888",
+   " [64]"
+  ],
+  [
+   "Barbara Babilon",
+   "n. 1889",
+   " [64]"
+  ],
+  [
+   "Victor Babilon",
+   "n. 1892",
+   " [74]"
+  ]
+ ],
+ "wilhelmine": [
+  [
+   "Carl Brumm",
+   "c. 1845–1878",
+   "Veio no Gutenberg com a mãe e a irmã. Morreu na colônia. [37, 61]"
+  ]
+ ],
+ "hugo": [
+  [
+   "Rosalie Ahnert",
+   "n. por volta de 1841",
+   "Veio no Robert com os pais. [43]"
+  ],
+  [
+   "Theodor Ahnert",
+   "n. por volta de 1842",
+   "Veio no Robert com os pais. [43]"
+  ],
+  [
+   "Lucas Ahnert",
+   "n. por volta de 1845",
+   "Veio no Robert com os pais. [43]"
+  ],
+  [
+   "Rudolph Ahnert",
+   "n. por volta de 1846",
+   "Veio no Robert com os pais. [43]"
+  ],
+  [
+   "Emilie Ahnert",
+   "n. por volta de 1848",
+   "Veio no Robert com os pais. [43]"
+  ],
+  [
+   "Anna Ahnert",
+   "n. por volta de 1850",
+   "Veio no Robert com os pais. [43]"
+  ]
+ ],
+ "bertha": [
+  [
+   "Albert Plaster",
+   "n. por volta de 1859",
+   "Filho de Heinrich e de Auguste Milbradt. Casou em 1883. [38, 179]",
+   "pai"
+  ]
+ ],
+ "mathias": [
+  [
+   "Marie Babilon",
+   "n. por volta de 1857",
+   "Veio no Ceres com o pai. [57]"
+  ],
+  [
+   "Guilhermina Babilon",
+   "n. por volta de 1864",
+   "Veio no Ceres com o pai. [57]"
+  ],
+  [
+   "Catharina Babilon",
+   "n. por volta de 1872",
+   "Filha da segunda mulher, Magdalena. Veio bebê, no Ceres. [57]",
+   "pai"
+  ],
+  [
+   "Augusta Babilon",
+   "n. 1875",
+   "Filha da segunda mulher. Nasceu na colônia. [59]",
+   "pai"
+  ],
+  [
+   "Helena Babilon",
+   "n. 1876",
+   "Filha da segunda mulher. Nasceu na colônia. [59]",
+   "pai"
+  ],
+  [
+   "Anna Maria Babilon",
+   "n. 1878",
+   "Filha da segunda mulher. Nasceu na colônia. [59]",
+   "pai"
+  ]
+ ],
+ "mariab": [
+  [
+   "Johannes Kallaart",
+   "n. 1850",
+   "Nasceu em Eede. [62, 71]"
+  ],
+  [
+   "Abraham Kallaart",
+   "n. 1854",
+   " [62, 71]"
+  ],
+  [
+   "Johanna Cornelia Kallaart",
+   "1856–1857",
+   "Morreu antes da viagem. [62]"
+  ],
+  [
+   "Eduardus Kallaart",
+   "n. 1858",
+   " [62]"
+  ],
+  [
+   "Pieter Jacobus Kallaart",
+   "n. 1859",
+   " [62, 71]"
+  ],
+  [
+   "Louisa Johanna Kallaart",
+   "n. 1860",
+   " [62, 71]"
+  ]
+ ],
+ "mariaf": [
+  [
+   "Roza",
+   "n. 1844",
+   " [81]"
+  ],
+  [
+   "Ignacio",
+   "n. 1850",
+   " [81]"
+  ],
+  [
+   "Mathias",
+   "n. 1854",
+   " [80]"
+  ],
+  [
+   "Maria",
+   "n. 1856",
+   " [81]"
+  ]
+ ],
+ "albertop": [
+  [
+   "Julius Krüger",
+   "",
+   "Veio no Anna Helene com os pais. Casou em 1888. [47, 117]"
+  ],
+  [
+   "Gustav Krüger",
+   "",
+   "Veio no Anna Helene com os pais. Casou em 1892. [47, 117]"
+  ],
+  [
+   "Ottilie Krüger",
+   "n. 1874",
+   "Casou em 1899 com Hermann Schröder. [108]"
+  ],
+  [
+   "August Krüger",
+   "n. 1876",
+   "Casou em 1899 com Emilie Brandt. [108]"
+  ],
+  [
+   "Fernando Krüger",
+   "",
+   " [59]"
+  ],
+  [
+   "Anna Krüger",
+   "n. 1880",
+   "Casou em 1899 com Wilhelm Ott. [108]"
+  ],
+  [
+   "Emilie Krüger",
+   "n. 1882",
+   "Casou em 1900 com Carl Hartwig. [108]"
+  ]
+ ],
+ "marta": [
+  [
+   "Bertha Neitzke",
+   "n. 1864",
+   "Nasceu na Pomerânia. Casou em 1885. [118]"
+  ],
+  [
+   "August Neitzke",
+   "1868–1897",
+   "Casou em 1897 com Ida Pophal e morreu dias depois. [109, 111]"
+  ],
+  [
+   "Ida Neitzke",
+   "n. 1880",
+   "Casou em 1898 com Theodor Wolfgramm, irmão de Alberto Volfgram. [109]"
+  ]
+ ],
+ "albertov": [
+  [
+   "Hermann Wolfgramm",
+   "n. por volta de 1859",
+   "Veio no Adolph com os pais. [60]"
+  ],
+  [
+   "Gustav Wolfgramm",
+   "n. 1862",
+   "Casou em 1884 com Ottilie Uecker. [170, 171]"
+  ],
+  [
+   "Bertha Wolfgramm",
+   "n. 1863",
+   "Casou em 1887 com August Tonn. [173]"
+  ],
+  [
+   "Emilie Wolfgramm",
+   "n. 1866",
+   "Casou em 1889 com August Kurth. [173]"
+  ],
+  [
+   "Carl Wolfgramm",
+   "n. por volta de 1870",
+   "Veio no Adolph com os pais. [60]"
+  ],
+  [
+   "Eduard Wolfgramm",
+   "n. 1873",
+   "Veio com dois meses, no Adolph. Casou em 1892. [60, 173]"
+  ],
+  [
+   "Theodor Wolfgramm",
+   "n. 1878",
+   "Casou em 1898 com Ida Neitzke, irmã de Marta. [60, 109]"
+  ],
+  [
+   "Henrique Wolfgramm",
+   "n. 1880",
+   " [60]"
+  ]
+ ],
+ "mariav": [
+  [
+   "Amalie Schulz",
+   "n. 1880",
+   "Casou em 1901 com Heinrich Velz. Ligação provável. [120]"
+  ]
+ ]
+};
 var VIVOS=[
  "leonardo",
  "jussara",

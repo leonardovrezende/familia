@@ -1627,7 +1627,6 @@ var P={
    "Ofício": "Trabalhador rural em Natzmersdorf [29]",
    "Chegada": "21 de maio de 1869, navio Gutenberg, aos 31 anos (a lista diz 32)",
    "Destino": "Colônia de Santa Leopoldina [2]",
-   "Filhos": "Albert (8), Hermann (7), Bertha (5) e Julius (2), idades na saída de Hamburgo. Hermann Gustav Albert morreu bebê, antes da viagem. Albert morreu em 25 de Julho, Santa Teresa, em 2 de setembro de 1929 [29, 37, 102]",
    "Morte": "31 de março de 1900, de febre tropical"
   },
   "d": [
@@ -1710,7 +1709,6 @@ var P={
    "Casamento": "2 de setembro de 1887, Santa Maria de Jetibá",
    "Ofício": "Lavrador",
    "Terras": "Córrego do Flores, no atual município de Itaguaçu",
-   "Filhos": "Hermann (1890), Ricardo (1896), Emil (1899), Helene (1900), Franz (1903), Gustav (1906), Johann (1908), Florenz (1911) e Martin (1920) [16]",
    "Morte": "16 de janeiro de 1942, Itaguaçu"
   },
   "a": "No Brasil virou Julio Knaak. O registro de entrada diz que ele nasceu em Natzmershagen, informação enviada pela família. O batismo mostra que foi em Natzmersdorf. [1, 29]",
@@ -1785,8 +1783,7 @@ var P={
   "y": "n. 1879",
   "f": {
    "Nascimento": "14 de setembro de 1879, Santa Leopoldina",
-   "Casada com": "Daniel Martins de Queiroz",
-   "Filhos": "Ana (por volta de 1905), Manoel (1911), João (1916), Francisca (1917) e Martins (1919)"
+   "Casada com": "Daniel Martins de Queiroz"
   },
   "d": [
    "familia1881",
@@ -1814,8 +1811,7 @@ var P={
    "Nascimento": "11 de setembro de 1852, Groede, Holanda",
    "Saída para o Brasil": "1861, com os pais e cinco irmãos",
    "Chegada": "22 de abril de 1861, aos 8 anos",
-   "Casada com": "João Verdun, que morreu em 1878, e depois Mathias Babilon",
-   "Filhos": "Pedro e Luiza, do primeiro casamento; Margarida (1879), Luiz (1880), Mathias (1886), José (1888) e Barbara (1889), do segundo"
+   "Casada com": "João Verdun, que morreu em 1878, e depois Mathias Babilon"
   },
   "a": "A matrícula da colônia a chama de Maria Bankart, sobrenome do padrasto, e outros registros, de Calota ou Carlota. A árvore coletiva dá outra mãe para Margarida, sem nenhum documento. [16, 59, 60]",
   "d": [
@@ -1906,8 +1902,7 @@ var P={
    "Origem": "Espírito Santo",
    "Ofício": "Lavrador",
    "Morava em": "Cachoeiro Comprido, Ibiraçu, em 1946",
-   "Família com": "Silvina Lombardi",
-   "Filhos": "Maria (1942 a 1943), Ismael (1945 a 1946) e José Bonifácio (1947)"
+   "Família com": "Silvina Lombardi"
   },
   "a": "Os óbitos dos filhos escrevem o nome dele como Crisanto e mostram que, até 1946, ele e Silvina não eram casados no civil. [27, 87]",
   "d": [
@@ -1954,8 +1949,7 @@ var P={
   "n": "José Severino de Rezende",
   "f": {
    "Pais": "Severino José de Rezende e Cecilia Ribeiro da Costa",
-   "Casado com": "Eponina Rosa, em Laranja da Terra",
-   "Filhos": "Homero, Celso, Zeca, Holanda, Teresinha e Penha, como conta Vanderlei"
+   "Casado com": "Eponina Rosa, em Laranja da Terra"
   },
   "a": "Os pais estão no registro de nascimento de uma filha dele, de 1959. Aparece como avô no registro de nascimento de Vanderlei. O lugar do casamento vem da árvore coletiva. [16, 21, 22]"
  },
@@ -1972,7 +1966,6 @@ var P={
   "f": {
    "Ofício": "Lavrador, em Serra Pelada",
    "Casado com": "Hulda Volfgram, em Sobreiro",
-   "Filhos": "Olinda, Agenor, Maria de Lourdes, Elza e Cecília, como conta Vanderlei",
    "Pais": "Alberto e Marta Krüger"
   },
   "a": "Aparece como avô no registro de nascimento de Vanderlei. Ofício e lugar do casamento vêm da árvore coletiva. [16, 21]"
@@ -1982,7 +1975,6 @@ var P={
   "f": {
    "Casada com": "Alberto Krüger Filho",
    "Pais": "Alberto Volfgram e Maria Schulz",
-   "Filhos": "Olinda, Agenor, Maria de Lourdes, Elza e Cecília, como conta Vanderlei",
    "Sepultura": "Cemitério da Barra do Jucu, Vila Velha, como conta Vanderlei"
   },
   "a": "Aparece com o nome de Hulda Krüger nos registros de nascimento de Vanderlei e de dois filhos de Elza. [21, 100, 101]"
@@ -1994,8 +1986,7 @@ var P={
    "Nascimento": "9 de agosto de 1871, Glietzig, Pomerânia",
    "Batismo": "27 de agosto de 1871, como Albert Friedrich August",
    "Chegada": "Junho de 1872, ainda bebê, no navio Anna Helene",
-   "Casamento": "28 de setembro de 1893, com Marta Neitzke",
-   "Filhos": "Alberto Filho e, provavelmente, Henrique (1915)"
+   "Casamento": "28 de setembro de 1893, com Marta Neitzke"
   },
   "a": "Ainda vivia em novembro de 1944, quando Marta morreu. [104]",
   "d": [
@@ -2025,8 +2016,7 @@ var P={
    "Origem": "Glietzig, Pomerânia",
    "Ofício": "Diarista",
    "Chegada": "Junho de 1872, navio Anna Helene",
-   "Destino": "Lote 824, em Santa Leopoldina",
-   "Filhos": "Julius, Gustav, Albert, Ottilie, August, Fernando, Anna e Emilie"
+   "Destino": "Lote 824, em Santa Leopoldina"
   },
   "a": "Glietzig ficava na mesma paróquia da aldeia de Julius Knaak. [59, 108, 112]",
   "d": [
@@ -2054,7 +2044,6 @@ var P={
   "n": "Carl Neitzke",
   "f": {
    "Origem": "Provavelmente Eickstedtswalde, perto de Kolberg, na Pomerânia [118, 123]",
-   "Filhos": "Bertha (1864), August, Marta e Ida",
    "Morte": "Antes de dezembro de 1885"
   },
   "a": "Por volta de 1880 tinha terras em Caramuru, na mesma vizinhança dos Wolfgram. O navio ainda não apareceu. [105, 109]"
@@ -2088,7 +2077,6 @@ var P={
    "Origem": "Espírito Santo",
    "Casado com": "Cecilia Ribeiro da Costa",
    "Também chamado": "Severino Carvalho de Rezende",
-   "Filhos": "José Severino, Sebastião (por volta de 1909 a 1946), Ernestino e Manuel",
    "Terras": "Em Barra Alegre, Laranja da Terra. Comprou mais 10 hectares do Estado em 1924",
    "Morte": "1928, segundo o casamento do filho Manuel"
   },
@@ -2114,8 +2102,7 @@ var P={
   "f": {
    "Origem": "Minas Gerais",
    "Ofício": "Lavrador",
-   "Casado com": "Rosa Maria Justina",
-   "Filhos": "Maria Rosa (1914), Homero (1931), Reinaldo (1939) e Eponina"
+   "Casado com": "Rosa Maria Justina"
   }
  },
  "rosam": {
@@ -2131,8 +2118,7 @@ var P={
   "y": "n. 1875",
   "f": {
    "Nascimento": "10 de dezembro de 1875, Santa Leopoldina",
-   "Casamento": "15 de novembro de 1895, com Maria Schulz, na igreja luterana",
-   "Filhos": "Mathilde (1907), Alberto e, provavelmente, Hulda"
+   "Casamento": "15 de novembro de 1895, com Maria Schulz, na igreja luterana"
   },
   "a": "No casamento está como Albert Wolfgramm. É o único Alberto Volfgram casado com uma Maria que aparece nos registros, por isso deve ser o pai de Hulda. [23, 67]",
   "d": [

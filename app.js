@@ -2,24 +2,27 @@ const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelecto
 const ic=n=>`<svg class="i" aria-hidden="true"><use href="#${n}-i"/></svg>`;
 const nome=k=>P[k].n,vivo=k=>VIVOS.includes(k),abre=k=>P[k]&&P[k].f&&!vivo(k);
 const docs=Object.keys(D),peq=()=>innerWidth<=820,calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const LADO=['pai','mãe'];
 const juntas=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a.at(-1),conta=(n,u,v)=>n+' '+(n==1?u:v);
-const ini=k=>nome(k).split(' ').filter(w=>/^[A-ZÀ-Ý]/.test(w)).filter((w,i,a)=>i==0||i==a.length-1).map(w=>w[0]).join('');
+const ini=k=>letras(nome(k));
 // Vida de cada pessoa: os eventos da linha do tempo e os que só aparecem no painel dela, por data.
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const dia=t=>t[0]*400+(MES.findIndex(m=>t[1].includes(m))+1)*32+(parseInt(t[1])||0),VIDA=[...T,...EXTRA].sort((a,b)=>dia(a)-dia(b));
 const quando=t=>(s=>s[0].toUpperCase()+s.slice(1))(t[1]?t[1]+' de '+t[0]:''+t[0]);
 const CONTADOS=['Nascimento','Batismo','Chegada','Saída','Saída para o Brasil','Casamento','Morte'];// fatos que a vida já conta
 const CIT=/ ?\[(\d+(?:, \d+)*)\]/g,cita=s=>s.replace(CIT,(_,n)=>`<sup>${n.split(', ').map(x=>`<a data-fonte="${x}" role="button" tabindex="0" aria-label="Fonte ${x}">${x}</a>`).join('')}</sup>`);
+// Irmãos entram na família de quem está na linha direta e na dos pais. Meio-irmão só aparece do lado dele.
+const irmaos=k=>IRMAOS[k]||[],filhosDe=(k,f)=>irmaos(f).filter(i=>!i[3]||LADO[PAIS[f].indexOf(k)]==i[3]);
 const citadas=s=>[...s.matchAll(CIT)].flatMap(m=>m[1].split(', '));
 for(const k in P){const p=P[k];p.vida=VIDA.filter(t=>t[5].includes(k));p.fatos=Object.entries(p.f||{}).filter(([a])=>!p.vida.length||!CONTADOS.includes(a));
  p.docs=[...new Set([...(p.d||[]),...p.vida.map(t=>t[4]).filter(Boolean)])].sort((a,b)=>docs.indexOf(a)-docs.indexOf(b));
- p.fontes=[...new Set(citadas([...p.vida.map(t=>t[3]),...p.fatos.map(f=>f[1]),p.a||'',BIO[k]||''].join(' ')))].sort((a,b)=>a-b)}
+ p.fontes=[...new Set(citadas([...p.vida.map(t=>t[3]),...p.fatos.map(f=>f[1]),p.a||'',BIO[k]||'',...irmaos(k).map(i=>i[2]||''),...Object.keys(PAIS).filter(f=>PAIS[f].includes(k)).flatMap(f=>filhosDe(k,f)).map(i=>i[2]||'')].join(' ')))].sort((a,b)=>a-b)}
 
 // Leque: posição de cada antepassado
 const COR=[[205,185,143],[168,202,160],[166,192,205],[214,176,176]];// Rezende, Krüger, Vitorio, Knaak
 const pos={};
 const folhas=k=>{const p=(PAIS[k]||[]).filter(Boolean);return p.length?p.reduce((s,q)=>s+folhas(q),0):1};
-const LADO=['pai','mãe'],GR=[['pai','mãe'],['avô','avó'],['bisavô','bisavó'],['trisavô','trisavó'],['tetravô','tetravó'],['pentavô','pentavó'],['hexavô','hexavó']];
+const GR=[['pai','mãe'],['avô','avó'],['bisavô','bisavó'],['trisavô','trisavó'],['tetravô','tetravó'],['pentavô','pentavó'],['hexavô','hexavó']];
 (function põe(k,g,a0,a1,sexo,ramo,prov){pos[k]={g,a0,a1,sexo,ramo,prov};const p=PAIS[k]||[];const tot=p.filter(Boolean).reduce((s,q)=>s+folhas(q),0);let a=a0;
  p.forEach((q,i)=>{if(!q)return;const w=(a1-a0)*folhas(q)/tot;põe(q,g+1,a,a+w,i,g==1?(k=='vanderlei'?i:2+i):ramo,prov||PROV.includes(k));a+=w})})('leonardo',0,-116,116,0,0,false);
 const cor=(k,al=0)=>{const p=pos[k];if(!p)return'#e2e9e3';const c=p.g==1?(k=='vanderlei'?[190,191,143]:[180,182,188]):COR[p.ramo],t=Math.min(.62,al||(p.g-1)*.11);return`rgb(${c.map(v=>Math.round(v+(255-v)*t))})`};
@@ -27,6 +30,10 @@ const parente=k=>{const p=pos[k];if(!p||!p.g)return'';return GR[p.g-1][p.sexo]+'
 const av=k=>`<span class="av" style="--c:${cor(k,.45)}" aria-hidden="true">${ini(k)}</span>`;
 const refDoc=d=>d?`<button class="ref" data-doc="${d}">${ic('doc')}${D[d].t}</button>`:'';
 const linha=(k,extra)=>{const t=abre(k)?'button':'div';return`<${t} class="lin" ${abre(k)?`data-pessoa="${k}"`:''}>${av(k)}<span><b>${nome(k)}</b><small>${[extra??parente(k),P[k].y].filter(Boolean).join(' · ')}</small></span>${abre(k)?ic('dir'):''}</${t}>`};
+const letras=n=>n.split(' ').filter(w=>/^[A-ZÀ-Ý]/.test(w)).filter((w,i,a)=>i==0||i==a.length-1).map(w=>w[0]).join('');
+const avIrmao=(i,k)=>`<span class="av" style="--c:${cor(k,.45)}" aria-hidden="true">${letras(i[0])}</span>`;
+const linhaIrmao=(i,k)=>`<div class="lin irmao">${avIrmao(i,k)}<span><b>${i[0]}</b><small>${i[1]?i[1]+(/^ \[/.test(i[2])?'':' · '):''}${cita(i[2]||'')}</small></span></div>`;
+const anoDe=s=>+(/\d{4}/.exec(s||'')?.[0]||9999);
 const gente=ks=>{const q=ks.filter(abre);return q.length?`<div class="gente"><div>${q.slice(0,4).map(av).join('')}</div><p>${juntas(q.map(k=>`<button data-pessoa="${k}">${nome(k)}</button>`))}</p></div>`:''};
 
 // Arrastar, rolar e pinçar
@@ -133,11 +140,12 @@ function casca(id,{selo='',titulo,sub='',acoes='',abas='',corpo,topo=''}){const 
 const caminho=k=>{const c=[k];while(pos[c.at(-1)]?.g>1)c.push(Object.keys(PAIS).find(f=>pos[f]&&PAIS[f].includes(c.at(-1))));return c};
 const terra=k=>{const c={};for(const n in FATOS)for(const f of FATOS[n])if(f.k==k)c[n]=(c[n]||0)+1;return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]};
 function pessoa(k){const p=P[k],pais=(PAIS[k]||[]).filter(Boolean),filhos=Object.keys(PAIS).filter(f=>PAIS[f].includes(k)),par=[...new Set([...filhos.flatMap(f=>PAIS[f]),...CASAL.filter(c=>c.includes(k)).flat()])].filter(q=>q&&q!=k);
- const tem={vida:1,familia:pais.length+filhos.length+par.length,fontes:p.docs.length+p.fontes.length,notas:p.a},s=tem[secao]?secao:'vida',onde=terra(k),c=caminho(k);
+ const tem={vida:1,familia:pais.length+filhos.length+par.length+irmaos(k).length,fontes:p.docs.length+p.fontes.length,notas:p.a},s=tem[secao]?secao:'vida',onde=terra(k),c=caminho(k);
  const gr=(t,l)=>l.length?`<h3>${t}</h3>${l.map(q=>linha(q)).join('')}`:'';
+ const lista=(t,l)=>l.length?`<h3>${t}</h3>${l.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('')}`:'';
  const corpo={vida:()=>(c.length>1?`<details class="caminho"><summary>${ic('fio')}Caminho até Leonardo${ic('dir')}</summary>${c.map(q=>linha(q)).join('')}</details>`:'')+(pos[k]?.prov?`<p class="aviso">Ligação provável com a família: ainda falta um documento que a prove.</p>`:'')+(BIO[k]?`<p class="bio">${cita(BIO[k])}</p>`:'')
    +tira(p.docs,`<button data-ir="fontes">${conta(p.docs.length,'imagem','imagens')}${ic('dir')}</button>`)+(p.vida.length?`<div class="tit"><h3>Fatos da vida</h3></div><ol class="vida">${p.vida.map(evento).join('')}</ol>`:'')+(p.fatos.length?`<div class="tit"><h3>Outros dados</h3></div><dl>${p.fatos.map(([a,b])=>`<div><dt>${a}</dt><dd>${cita(b)}</dd></div>`).join('')}</dl>`:''),
-  familia:()=>gr('Pais',pais)+gr(par.length>1?'Cônjuges':'Cônjuge',par)+gr('Filhos nesta árvore',filhos),
+  familia:()=>gr('Pais',pais)+lista('Irmãos',irmaos(k).map(i=>[anoDe(i[1]),linhaIrmao(i,k)]))+gr(par.length>1?'Cônjuges':'Cônjuge',par)+lista('Filhos',filhos.flatMap(f=>[[anoDe(P[f].y),linha(f)],...filhosDe(k,f).map(i=>[anoDe(i[1]),linhaIrmao(i,f)])])),
   fontes:()=>p.docs.map(cartao).join('')+(p.fontes.some(n=>semDoc(n,p.docs))?`<h3>${p.docs.length?'Outras fontes':'Fontes'}</h3>`:'')+p.fontes.filter(n=>semDoc(n,p.docs)).map(n=>`<button class="lin" data-fonte="${n}"><span class="av">${n}</span><span><b>${F[n][0]}</b><small>${F[n][1]}</small></span>${ic('dir')}</button>`).join(''),
   notas:()=>`<p class="bio">${cita(p.a)}</p>`}[s]();
  casca('p'+k,{selo:av(k),titulo:p.n,sub:`<small>${[parente(k),p.y].filter(Boolean).join(' · ')}</small>`,corpo,
@@ -217,10 +225,10 @@ let larguraAnt=innerWidth;addEventListener('resize',()=>{if(aba=='arvore'&&modo=
 
 // Busca
 const B=$('#busca'),bi=$('input',B),ul=$('ul',B),lim=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();let sel=0,antes;
-const IDX=[...Object.keys(P).filter(abre).map(k=>({n:nome(k),s:[parente(k),P[k].y].filter(Boolean).join(' · '),a:`data-pessoa="${k}"`,i:av(k)})),...docs.map(k=>({n:D[k].t,s:'Documento · '+D[k].d,a:`data-doc="${k}"`,i:`<span class="av">D</span>`})),...Object.keys(L).map(k=>({n:k,s:'Lugar · '+L[k][2],a:`data-lugar="${k}"`,i:`<span class="av">L</span>`}))];
-const acha=()=>{const q=lim(bi.value).split(/\s+/).filter(Boolean),r=IDX.filter(x=>q.every(w=>lim(x.n+' '+x.s).includes(w))).slice(0,q.length?40:8);sel=0;ul.innerHTML=r.length?r.map((x,i)=>`<li><button class="lin" ${x.a} aria-selected="${!i}">${x.i}<span><b>${x.n}</b><small>${x.s}</small></span></button></li>`).join(''):`<li class="lin"><small>Nada encontrado. Tente só o primeiro nome ou o sobrenome.</small></li>`};
+const IDX=[...Object.keys(P).filter(abre).map(k=>({n:nome(k),s:[parente(k),P[k].y].filter(Boolean).join(' · '),a:`data-pessoa="${k}"`,i:av(k)})),...Object.keys(IRMAOS).flatMap(k=>IRMAOS[k].map(i=>({n:i[0],s:['Irmãos de '+nome(k),i[1]].filter(Boolean).join(' · '),t:(i[2]||'').replace(CIT,''),a:`data-pessoa="${abre(k)?k:PAIS[k].find(abre)}" data-familia`,i:avIrmao(i,k)}))),...docs.map(k=>({n:D[k].t,s:'Documento · '+D[k].d,a:`data-doc="${k}"`,i:`<span class="av">D</span>`})),...Object.keys(L).map(k=>({n:k,s:'Lugar · '+L[k][2],a:`data-lugar="${k}"`,i:`<span class="av">L</span>`}))];
+const acha=()=>{const q=lim(bi.value).split(/\s+/).filter(Boolean),r=IDX.filter(x=>q.every(w=>lim(x.n+' '+x.s+' '+(x.t||'')).includes(w))).slice(0,q.length?40:8);sel=0;ul.innerHTML=r.length?r.map((x,i)=>`<li><button class="lin" ${x.a} aria-selected="${!i}">${x.i}<span><b>${x.n}</b><small>${x.s}</small></span></button></li>`).join(''):`<li class="lin"><small>Nada encontrado. Tente só o primeiro nome ou o sobrenome.</small></li>`};
 const abreB=()=>{antes=document.activeElement;B.classList.add('on');bi.value='';acha();bi.focus()},fechaB=()=>{B.classList.remove('on');antes?.focus?.()};
-$('#lupa button').onclick=abreB;bi.oninput=acha;B.addEventListener('click',e=>{if(e.target==B)fechaB()});
+$('#lupa button').onclick=abreB;bi.oninput=acha;B.addEventListener('click',e=>{if(e.target==B)fechaB();if(e.target.closest('[data-familia]'))secao='familia'});
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='k'){e.preventDefault();return B.classList.contains('on')?fechaB():abreB()}
  if(B.classList.contains('on')){const b=$$('button',ul);if(e.key=='Escape')fechaB();if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();sel=(sel+(e.key=='ArrowDown'?1:-1)+b.length)%b.length;b.forEach((x,i)=>x.setAttribute('aria-selected',i==sel));b[sel]?.scrollIntoView({block:'nearest'})}if(e.key=='Enter'&&document.activeElement==bi)b[sel]?.click();return}
  if(e.key=='Escape'&&location.hash.includes('/'))fecha();if(V.classList.contains('on')&&!PR.classList.contains('on')){if(e.key=='ArrowLeft')passa(-1);if(e.key=='ArrowRight')passa(1)}

@@ -270,6 +270,11 @@ var F={
   "Livro de casamentos luterano, nº 21.",
   "https://www.familysearch.org/ark:/61903/3:1:3Q9M-CS27-J3YG-P"
  ],
+ "68": [
+  "Casamento de Alberto Wolfgramm, 1943",
+  "Registro civil de Afonso Cláudio, nº 165.",
+  "https://www.familysearch.org/ark:/61903/3:1:3Q9M-C3H9-6SP5-B"
+ ],
  "70": [
   "Casamento de Henrique Krüger, 1932",
   "Registro civil de Afonso Cláudio, nº 337.",
@@ -418,6 +423,11 @@ var F={
   "Arquivo Público do Estado do Espírito Santo. Cita Carlos Neitzke como vizinho.",
   "https://www.familysearch.org/ark:/61903/3:1:3QHV-J3DN-ZGYB"
  ],
+ "106": [
+  "Óbito de Otto Ahnert, 1964",
+  "Registro civil de Rio Bananal.",
+  "https://www.familysearch.org/ark:/61903/3:1:3QHV-83C4-991W-D"
+ ],
  "107": [
   "Casamento de Albert Krüger e Martha Neitzke, 1893",
   "Livro de casamentos luterano, nº 50.",
@@ -432,6 +442,11 @@ var F={
   "Casamentos de August e Ida Neitzke, 1897 e 1898",
   "Livro de casamentos luterano, nº 26 e nº 27. O endereço leva ao de Ida.",
   "https://www.familysearch.org/ark:/61903/3:1:3Q9M-CS27-J31V-F"
+ ],
+ "110": [
+  "Casamentos dos irmãos de Luise Ahnert, 1897 e 1899",
+  "Livro de casamentos luterano: Helene, Wilhelmine e Otto. O endereço leva ao de Helene.",
+  "https://www.familysearch.org/ark:/61903/3:1:3Q9M-CS27-JQM6-W"
  ],
  "111": [
   "Segundo casamento de Eduard Wolfgram, 1898",
@@ -465,6 +480,11 @@ var F={
   "Casamento de Bertha Neitzke, 1885",
   "Livro de casamentos luterano, nº 60.",
   "https://www.familysearch.org/ark:/61903/3:1:3Q9M-CS27-J3TY-6"
+ ],
+ "120": [
+  "Casamento de Amalie Schulz, 1901",
+  "Livro de casamentos luterano, nº 4.",
+  "https://www.familysearch.org/ark:/61903/3:1:3Q9M-CS27-J3YT-N"
  ],
  "123": [
   "Eickstedtswalde no Meyers Gazetteer",
@@ -518,6 +538,11 @@ var F={
    "helene1924"
   ]
  ],
+ "158": [
+  "Óbito de Mathias Babilon Filho, 1965",
+  "Registro civil de Baixo Guandu, nº 2.484.",
+  "https://www.familysearch.org/ark:/61903/3:1:3Q9M-C3H6-GWDN"
+ ],
  "162": [
   "Casamento de Manuel Severino de Rezende, 1951",
   "Registro civil de Laranja da Terra, nº 568.",
@@ -553,6 +578,11 @@ var F={
   "Casamento de Gustav Wolfgram, 1884",
   "Livro de casamentos luterano, nº 23.",
   "https://www.familysearch.org/ark:/61903/3:1:3Q9M-CS27-J3TT-5"
+ ],
+ "173": [
+  "Casamentos dos irmãos de Alberto Wolfgram, 1887 a 1903",
+  "Livro de casamentos luterano: Bertha, Emilie, Eduard e Theodor. O endereço leva ao de Bertha.",
+  "https://www.familysearch.org/ark:/61903/3:1:3Q9M-CS27-J3YP-J"
  ],
  "179": [
   "Casamento de Albert Plaster, 1883",
