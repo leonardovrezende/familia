@@ -147,6 +147,7 @@ var SOBRINHOS=[
  [
   "vanderlei",
   "Joice",
+  "mãe",
   "",
   [
    "Jefferson",
@@ -157,10 +158,33 @@ var SOBRINHOS=[
  [
   "vanderlei",
   "Jane",
+  "mãe",
   "Aglisson",
   [
    "Ravi",
    "Caê"
+  ]
+ ],
+ [
+  "angelina",
+  "Anízio",
+  "pai",
+  "Luzia",
+  [
+   "Aleandro",
+   "Adriano",
+   "Angela"
+  ]
+ ],
+ [
+  "olinda",
+  "Elza",
+  "mãe",
+  "Daniel",
+  [
+   "Erinete",
+   "Erineia",
+   "Derimar"
   ]
  ]
 ];

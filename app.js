@@ -23,25 +23,28 @@ for(const k in P){const p=P[k];p.vida=VIDA.filter(t=>t[5].includes(k));p.fatos=O
 // Leque: posição de cada antepassado
 const COR=[[205,185,143],[168,202,160],[166,192,205],[214,176,176]];// Rezende, Krüger, Vitorio, Knaak
 // A árvore parte dos pais de quem olha. EU é o nome tocado em "Quem é você?" e BASE, quem dos irmãos está na linha direta ('leonardo' é a completa).
-// Filho de um desses irmãos entra por ele (VIA), com o parentesco uma geração acima.
+// Filho de um desses irmãos (VIA) tem dois lados: '_via', que sobe por BASE, e '_par', o outro, que fica aberto para a pessoa contar.
 // A resposta fica só no aparelho, como 'vanderlei|Wilson' ou 'vanderlei|Ravi|Jane'. 'vista' abre a completa nesta visita, sem perder a escolha.
 const TODA='leonardo',aparelho=v=>{try{return v?localStorage.setItem('quem',v):localStorage.getItem('quem')}catch{}};
 const [BASE,EU,VIA]=(([b,n,v])=>PAIS[b]?.every(Boolean)&&n?[b,n,v]:[TODA,'Leonardo'])((lembra('vista','')||aparelho()||'').split('|')),completa=BASE==TODA,prim=n=>n.split(' ')[0];
 const recomeca=v=>{for(const k of['ramo','geracoes','vista'])guarda(k,'');if(v)guarda('vista',v);location.reload()};
-const folhas=k=>{const p=(PAIS[k]||[]).filter(Boolean);return p.length?p.reduce((s,q)=>s+folhas(q),0):1};
+const casa=VIA&&SOBRINHOS.find(s=>s[0]==BASE&&s[1]==VIA&&s[4].includes(EU));
+if(casa){P._via={n:VIA,docs:[],fontes:[]};P._par={n:casa[3]||(casa[2]=='pai'?'Mãe':'Pai'),docs:[],fontes:[]}}
+const paisDe=k=>k=='_eu'?(casa[2]=='pai'?['_via','_par']:['_par','_via']):k=='_via'?PAIS[BASE]:PAIS[k]||[];
+const folhas=k=>{if(k=='_par')return folhas('_via')/3;const p=paisDe(k).filter(Boolean);return p.length?p.reduce((s,q)=>s+folhas(q),0):1};
 const GR=[['pai','mãe'],['avô','avó'],['bisavô','bisavó'],['trisavô','trisavó'],['tetravô','tetravó'],['pentavô','pentavó'],['hexavô','hexavó']];
 const monta=(b,pos={})=>{
- (function põe(k,g,a0,a1,sexo,ramo,prov){pos[k]={g,a0,a1,sexo,ramo,prov};const p=PAIS[k]||[];const tot=p.filter(Boolean).reduce((s,q)=>s+folhas(q),0);let a=a0;
+ (function põe(k,g,a0,a1,sexo,ramo,prov){pos[k]={g,a0,a1,sexo,ramo,prov};const p=paisDe(k);const tot=p.filter(Boolean).reduce((s,q)=>s+folhas(q),0);let a=a0;
  p.forEach((q,i)=>{if(!q)return;const w=(a1-a0)*folhas(q)/tot;põe(q,g+1,a,a+w,i,g==1?(k=='vanderlei'?i:2+i):ramo,prov||PROV.includes(k));a+=w})})(b,0,-116,116,0,0,false);
  if(b!=TODA)delete pos[b];return pos};
-const POS=monta(TODA),pos=completa?POS:monta(BASE);// cor e ramo vêm sempre da árvore completa
-const RAMOS=k=>POS[k].g==1?(k=='vanderlei'?[0,1]:[2,3]):[POS[k].ramo];
-const cor=(k,al=0)=>{const p=POS[k];if(!p?.g)return'#e2e9e3';const c=p.g==1?(k=='vanderlei'?[190,191,143]:[180,182,188]):COR[p.ramo],t=Math.min(.62,al||((pos[k]||p).g-1)*.11);return`rgb(${c.map(v=>Math.round(v+(255-v)*t))})`};
-const caminho=k=>{const c=[k];while(pos[c.at(-1)]?.g>1)c.push(Object.keys(PAIS).find(f=>pos[f]&&PAIS[f].includes(c.at(-1))));return c};
-const parente=k=>{const p=pos[k];if(!p||!p.g)return'';return GR[p.g-(VIA?0:1)][p.sexo]+' de '+EU};
+const POS=monta(TODA),pos=completa?POS:monta(casa?'_eu':BASE);// cor e ramo vêm sempre da árvore completa
+const RAMOS=k=>k=='_par'?[]:k=='_via'?[...new Set(PAIS[BASE].flatMap(RAMOS))]:POS[k].g==1?(k=='vanderlei'?[0,1]:[2,3]):[POS[k].ramo];
+const cor=(k,al=0)=>{const p=POS[k=='_via'?BASE:k];if(!p?.g)return'#e2e9e3';const c=p.g==1?(k=='vanderlei'?[190,191,143]:[180,182,188]):COR[p.ramo],t=Math.min(.62,al||((pos[k]||p).g-1)*.11);return`rgb(${c.map(v=>Math.round(v+(255-v)*t))})`};
+const caminho=k=>{const c=[k];while(pos[c.at(-1)]?.g>1)c.push(Object.keys(pos).find(f=>paisDe(f).includes(c.at(-1))));return c};
+const parente=k=>{const p=pos[k];if(!p||!p.g)return'';return GR[p.g-1][p.sexo]+' de '+EU};
 const av=k=>`<span class="av" style="--c:${cor(k,.45)}" aria-hidden="true">${ini(k)}</span>`;
 const refDoc=d=>d?`<button class="ref" data-doc="${d}">${ic('doc')}${D[d].t}</button>`:'';
-const linha=(k,extra)=>{const t=abre(k)?'button':'div';return`<${t} class="lin" ${abre(k)?`data-pessoa="${k}"`:''}>${av(k)}<span><b>${nome(k)}</b><small>${[extra??parente(k),P[k].y].filter(Boolean).join(' · ')}</small></span>${abre(k)?ic('dir'):''}</${t}>`};
+const linha=(k,extra)=>{const t=abre(k)||k=='_par'?'button':'div';return`<${t} class="lin" ${abre(k)?`data-pessoa="${k}"`:k=='_par'?'data-lado':''}>${av(k)}<span><b>${nome(k)}</b><small>${[k=='_par'?'Conte sobre este lado':extra??parente(k),P[k].y].filter(Boolean).join(' · ')}</small></span>${abre(k)?ic('dir'):k=='_par'?ic('mais'):''}</${t}>`};
 const letras=n=>n.split(' ').filter(w=>/^[A-ZÀ-Ý]/.test(w)).filter((w,i,a)=>i==0||i==a.length-1).map(w=>w[0]).join('');
 const avIrmao=(i,k)=>`<span class="av" style="--c:${cor(k,.45)}" aria-hidden="true">${letras(i[0])}</span>`;
 const linhaIrmao=(i,k)=>`<div class="lin irmao">${avIrmao(i,k)}<span><b>${i[0]}</b><small>${i[1]?i[1]+(/^ \[/.test(i[2])?'':' · '):''}${cita(i[2]||'')}</small></span></div>`;
@@ -79,8 +82,8 @@ for(const k in pos){const {g,a0,a1,prov}=pos[k];if(!g)continue;const r0=R[g-1],r
  if(g<3){const r=(r0+r1)/2;defs+=`<path id="c-${k}" d="M${xy(r-6,a0)}A${r-6} ${r-6} 0 ${gr} 1 ${xy(r-6,a1)}"/>`;const l=quebra(nome(k),Math.min(18,Math.floor((a1-a0)*Math.PI/180*(r0+r1)/2/5.4)));t=`<text class="longe" font-size="${g==1?25:23}" style="dominant-baseline:auto"><textPath href="#c-${k}" startOffset="50%">${nome(k).split(' ')[0]}</textPath></text><g class="perto" transform="rotate(${am}) translate(0 ${-r})">${l.map((s,i)=>`<text font-size="11" y="${((i-(l.length-1)/2)*12.5).toFixed(1)}">${s}</text>`).join('')}</g>`}
  else{const r=(r0+r1)/2,l=quebra(nome(k),14),fs=l.length>2&&a1-a0<12?14.5:16.5,lh=fs*1.12,y=(P[k].y||'').replace('n. por volta de ','c. ').replace('n. ','n. '),h=l.length*lh+(y?14:0),rot=am<-12?90:-90;
   t=`<g transform="rotate(${am}) translate(0 ${-r}) rotate(${rot})">${l.map((s,i)=>`<text font-size="${fs}" y="${(-h/2+lh*(i+.5)).toFixed(1)}">${s}</text>`).join('')}${y?`<text class="ano" y="${(h/2-6).toFixed(1)}">${y}</text>`:''}</g>`}
- html+=`<g class="g" data-q="${k}" data-g="${g}" ${abre(k)?`data-k="${k}" data-pessoa="${k}" tabindex="0" role="button"`:''} data-n="${nome(k)}${prov?' (provável)':''}" aria-label="${nome(k)}, ${parente(k)}"><path class="set" d="${d}" fill="${cor(k)}"/>${prov?`<path class="prov" d="${d}" fill="url(#risco)"/>`:''}${t}</g>`}
-GA.innerHTML=`<defs>${defs}</defs>${html}<g class="g"><text font-size="${EU.length>8?19:23}" ${VIA?'y="-7"':''} dominant-baseline="central">${EU}</text>${VIA?`<text font-size="13" y="17" dominant-baseline="central">por ${VIA}</text>`:''}</g>`;
+ html+=`<g class="g" data-q="${k}" data-g="${g}" ${abre(k)?`data-k="${k}" data-pessoa="${k}" tabindex="0" role="button"`:k=='_par'?'data-lado tabindex="0" role="button"':''} data-n="${nome(k)}${prov?' (provável)':''}" aria-label="${nome(k)}, ${parente(k)}"><path class="set" d="${d}" fill="${cor(k)}"/>${prov?`<path class="prov" d="${d}" fill="url(#risco)"/>`:''}${t}</g>`}
+GA.innerHTML=`<defs>${defs}</defs>${html}<g class="g"><text font-size="${EU.length>8?19:23}" dominant-baseline="central">${EU}</text></g>`;
 const pA=panzoom($('#arvore .palco'),s=>{GA.setAttribute('transform',`translate(${s.x} ${s.y}) scale(${s.k})`);GA.classList.toggle('de-perto',s.k/baseA>1.6);mostra(s.k/baseA)},()=>.15,()=>5);
 // Enquadra as pessoas escolhidas, ou o leque todo, no espaço que as barras e o painel deixam livre
 let baseA=1;const enquadrA=(els,max=9)=>{const b=els.reduce((a,e)=>{const q=e.getBBox();return[Math.min(a[0],q.x),Math.min(a[1],q.y),Math.max(a[2],q.x+q.width),Math.max(a[3],q.y+q.height)]},[1e9,1e9,-1e9,-1e9]),w=livre(),h=pA.el.clientHeight,m=peq()?[8,140,130]:[40,92,128],k=Math.min((w-m[0]*2)/(b[2]-b[0]),(h-m[1]-m[2])/(b[3]-b[1]),max);return[(w-(b[0]+b[2])*k)/2,m[1]+(h-m[1]-m[2]-(b[1]+b[3])*k)/2,k]};
@@ -104,13 +107,15 @@ function filtra(){const e=$('#marca select');e.value=ramo;$('#marca span').textC
  $$('#lista [data-q]').forEach(x=>x.hidden=!doRamo(x.dataset.q));$$('#lista section').forEach(x=>x.hidden=!$('[data-q]:not([hidden])',x));
  const ds=new Set(docsDoRamo());$$('#galeria [data-doc],#rol [data-doc]').forEach(x=>x.hidden=!ds.has(x.dataset.doc));$('#semdoc').hidden=ds.size;
  poeFatos(lembra('fatos','historias'));H.forEach((_,i)=>{$('#cap'+i).hidden=$$('#trilho button')[i].hidden=!capDoRamo(i)})}
-function cabeA(an){if(modo!='leque')return;baseA=enquadrA(setores())[2];const q=enquadrA(setores(ramo&&(d=>doRamo(d.q)&&POS[d.q].g>1)));an?pA.vai(...q):pA.set(...q)}
+function cabeA(an){if(modo!='leque')return;baseA=enquadrA(setores())[2];const q=enquadrA(setores(ramo&&(d=>doRamo(d.q)&&POS[d.q]?.g>1)));an?pA.vai(...q):pA.set(...q)}
 const abreLeque=()=>{if(modo!='leque'){guarda('modo','leque');poeModo('leque');cabeA()}};
 const naArvore=k=>{if(!pos[k]){guarda('mostra',k);return recomeca(TODA)}if(!doRamo(k))poeRamo('');abreLeque();if(pos[k].g>geracoes)poeGer(GMAX);const e=$(`.g[data-k=${k}] .set`,GA);if(e)pA.vai(...enquadrA([e],baseA*2.4))};
 const poeGer=n=>{geracoes=+n;$$('.g[data-g]',GA).forEach(e=>e.style.display=e.dataset.g>geracoes?'none':'');$('#ger select').value=n;$('#ger span').textContent=conta(geracoes,'geração','gerações')};
+// A cor diz a família; o risco, que falta documento. Só entra na legenda o que está no leque.
+{const rs=[0,1,2,3].filter(v=>Object.keys(pos).some(k=>pos[k].g&&RAMOS(k).includes(v)));$('.legenda').innerHTML=rs.map(v=>`<span><i style="background:rgb(${COR[v]})"></i>${['Rezende','Krüger','Vitorio','Knaak'][v]}</span>`).join('')+(Object.values(pos).some(p=>p.prov)?'<span><i class="risco"></i>provável, falta documento</span>':'')}
 const dica=$('#dica');GA.addEventListener('pointermove',e=>{const g=e.target.closest('.g[data-n]');dica.style.opacity=g&&e.pointerType=='mouse'?1:0;if(g){dica.textContent=g.dataset.n;dica.style.left=e.clientX+'px';dica.style.top=e.clientY+'px'}});GA.addEventListener('pointerleave',()=>dica.style.opacity=0);
 // Lista
-{const t=['','Pais','Avós','Bisavós','Trisavós','Tetravós','Pentavós','Hexavós'];if(VIA)t.splice(1,1);$('#lista>div').innerHTML=t.map((n,g)=>g&&g<=GMAX?`<section><h2>${n}</h2>${Object.keys(pos).filter(k=>pos[k].g==g).map(k=>`<div data-q="${k}">${linha(k,pos[k].prov?'provável':'')}</div>`).join('')}</section>`:'').join('')}
+{const t=['','Pais','Avós','Bisavós','Trisavós','Tetravós','Pentavós','Hexavós'];$('#lista>div').innerHTML=t.map((n,g)=>g&&g<=GMAX?`<section><h2>${n}</h2>${Object.keys(pos).filter(k=>pos[k].g==g).map(k=>`<div data-q="${k}">${linha(k,pos[k].prov?'provável':'')}</div>`).join('')}</section>`:'').join('')}
 let modo=lembra('modo',peq()?'lista':'leque');const poeModo=m=>{modo=m;$('#arvore').classList.toggle('lista',m=='lista');const e=$('#modo select');e.value=m;$('#modo span').textContent=e.selectedOptions[0].text;$('#modo use').setAttribute('href',`#${m}-i`);barras()};
 $('#modo select').onchange=e=>{guarda('modo',e.target.value);poeModo(e.target.value);if(modo=='leque')cabeA()};
 $('#ger select').innerHTML=Array.from({length:geracoes-1},(_,i)=>`<option value="${geracoes-i}">${geracoes-i} gerações</option>`).join('');$('#ger select').onchange=e=>{guarda('geracoes',e.target.value);poeGer(e.target.value);cabeA(1)};
@@ -181,7 +186,7 @@ function pessoa(k){const p=P[k],pais=(PAIS[k]||[]).filter(Boolean),filhos=Object
  const tem={vida:1,familia:pais.length+filhos.length+par.length+irmaos(k).length,fontes:p.docs.length+p.fontes.length,notas:p.a},s=tem[secao]?secao:'vida',onde=terra(k),c=caminho(k);
  const gr=(t,l)=>l.length?`<h3>${t}</h3>${l.map(q=>linha(q)).join('')}`:'';
  const lista=(t,l)=>l.length?`<h3>${t}</h3>${l.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('')}`:'';
- const corpo={vida:()=>(c.length>1?`<details class="caminho"><summary>${ic('fio')}Caminho até ${EU}${ic('dir')}</summary>${c.map(q=>linha(q)).join('')}${VIA?linhaIrmao([VIA],BASE):''}</details>`:'')+(pos[k]?.prov?`<p class="aviso">Ligação provável com a família: ainda falta um documento que a prove.</p>`:'')+(BIO[k]?`<p class="bio">${cita(BIO[k])}</p>`:'')+(FALTA[k]&&p.vida.length>1?`<button class="falta" data-ajuda>${ic('fala')}${conta(FALTA[k].length,'pergunta','perguntas')} em aberto: você sabe?</button>`:'')
+ const corpo={vida:()=>(c.length>1?`<details class="caminho"><summary>${ic('fio')}Caminho até ${EU}${ic('dir')}</summary>${c.map(q=>linha(q)).join('')}</details>`:'')+(pos[k]?.prov?`<p class="aviso">Ligação provável com a família: ainda falta um documento que a prove.</p>`:'')+(BIO[k]?`<p class="bio">${cita(BIO[k])}</p>`:'')+(FALTA[k]&&p.vida.length>1?`<button class="falta" data-ajuda>${ic('fala')}${conta(FALTA[k].length,'pergunta','perguntas')} em aberto: você sabe?</button>`:'')
    +tira(p.docs,`<button data-ir="fontes">${conta(p.docs.length,'imagem','imagens')}${ic('dir')}</button>`)+(p.vida.length?`<div class="tit"><h3>Fatos da vida</h3><button class="redondo" data-ajuda aria-label="Acrescentar o que você sabe">${ic('mais')}</button></div><ol class="vida">${p.vida.map(evento).join('')}</ol>`:'')+(p.fatos.length?`<div class="tit"><h3>Outros dados</h3></div><dl>${p.fatos.map(([a,b])=>`<div><dt>${a}</dt><dd>${cita(b)}</dd></div>`).join('')}</dl>`:''),
   familia:()=>gr('Pais',pais)+lista('Irmãos',irmaos(k).map(i=>[anoDe(i[1]),linhaIrmao(i,k)]))+gr(par.length>1?'Cônjuges':'Cônjuge',par)+lista('Filhos',filhos.flatMap(f=>[[anoDe(P[f].y),linha(f)],...filhosDe(k,f).map(i=>[anoDe(i[1]),linhaIrmao(i,f)])])),
   fontes:()=>p.docs.map(cartao).join('')+(p.fontes.some(n=>semDoc(n,p.docs))?`<h3>${p.docs.length?'Outras fontes':'Fontes'}</h3>`:'')+p.fontes.filter(n=>semDoc(n,p.docs)).map(n=>`<button class="lin" data-fonte="${n}"><span class="av">${n}</span><span><b>${F[n][0]}</b><small>${F[n][1]}</small></span>${ic('dir')}</button>`).join(''),
@@ -196,7 +201,12 @@ function fonte(n){const [t,o,u,ds=[]]=F[n],q=Object.keys(P).filter(k=>abre(k)&&P
  casca('f'+n,{selo:`<span class="av" aria-hidden="true">${n}</span>`,titulo:t,sub:`<small>Fonte ${n}</small>`,corpo:`<p>${o}</p>${u?`<p class="orig"><a href="${u}" target="_blank" rel="noopener">Abrir o original na internet</a></p>`:''}${ds.length?'<h3>No site</h3>'+ds.map(cartao).join(''):''}${q.length?`<h3>Pessoas que citam esta fonte</h3>${q.map(k=>linha(k)).join('')}`:''}`});marca()}
 // O botão de mais: contar qualquer coisa, ou responder ao que falta de cada um
 function acrescentar(){casca('conte',{titulo:'O que você sabe?',sub:'<small>Uma foto, uma certidão ou uma lembrança podem resolver o que os arquivos não respondem.</small>',
- corpo:`<section class="ajuda">${conte('a nossa família','historia')}</section>${entrar()}<h3>Perguntas em aberto</h3>${Object.keys(FALTA).filter(k=>pos[k]).sort((a,b)=>pos[a].g-pos[b].g).map(k=>linha(k,FALTA[k][0]).replace(` · ${P[k].y}</small>`,'</small>')).join('')}`});marca()}
+ corpo:`<section class="ajuda">${conte('a nossa família','historia')}</section>${casa?convite():''}${entrar()}<h3>Perguntas em aberto</h3>${Object.keys(FALTA).filter(k=>pos[k]).sort((a,b)=>pos[a].g-pos[b].g).map(k=>linha(k,FALTA[k][0]).replace(` · ${P[k].y}</small>`,'</small>')).join('')}`});marca()}
+// O outro lado de quem entrou por um irmão da linha direta: ainda vazio, à espera do que a pessoa contar
+const deQuem=()=>casa[3]?'de '+casa[3]:casa[2]=='pai'?'da mãe':'do pai';
+const convite=()=>`<section class="ajuda"><h3>Você sabe algo sobre o lado ${deQuem()}?</h3><p>Basta o nome dos avós para essa parte da árvore começar.</p>${zap(`Quero pôr o lado ${deQuem()} na árvore da família.\n${SITE}\n\nEu sou: ${EU}\nNome completo ${deQuem()}: \nPais: \nAvós: \nDe onde vieram: \nFotos ou documentos: `,'Contar pelo WhatsApp')}<small>Escolha Leonardo nos seus contatos. Ele confere tudo antes de pôr no site.</small></section>`;
+function lado(){casca('lado',{selo:av('_par'),titulo:casa[3]||P._par.n,sub:`<small>${parente('_par')}</small>`,corpo:`<p>Esta parte da família de ${EU} ainda não está no site.</p>${convite()}`});marca()}
+document.addEventListener('click',e=>{if(e.target.closest('[data-lado]'))location.hash=aba+'/lado'});
 $('#soma button').onclick=()=>location.hash=aba+'/conte';
 const km=(a,b)=>Math.hypot(L[a][0]-L[b][0],(L[a][1]-L[b][1])*Math.cos(L[a][0]*Math.PI/180))*111;
 function lugar(n){const l=L[n],f=doLugar(n),ks=[...new Set(f.map(x=>x.k))],an=f.map(x=>x.a).filter(Boolean),ds=[...new Set(f.map(x=>x.d).filter(Boolean))],viz=Object.keys(L).filter(o=>o!=n&&doLugar(o).length&&km(n,o)<45).sort((a,b)=>km(n,a)-km(n,b));
@@ -258,8 +268,8 @@ function barras(){document.body.dataset.aba=aba;const ve=(id,s)=>$(id).hidden=!s
 const mostra=v=>$('#zoom output').textContent=Math.round(v*100)+'%';
 function rotear(){const [a,t,q]=decodeURIComponent(location.hash.slice(1)).split('/'),n=['arvore','documentos','tempo','lugares','historia'].includes(a)?a:'arvore';
  if(n!=aba){aba=n;$$('.tela').forEach(s=>s.classList.toggle('on',s.id==n));$$('#abas button').forEach(b=>b.dataset.a==n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));barras();dica.style.opacity=0;if(n=='arvore')cabeA();if(n=='lugares')vaiMapa()}
- if(t!='doc'&&t!='par')V.classList.remove('on');PR.classList.remove('on');if(!['pessoa','lugar','fonte','conte'].includes(t)){PN.classList.remove('on');naTela='';marca()}
- if(t=='doc'&&D[q])doc(q);if(t=='par'){const c=C.find(c=>c[0]+'+'+c[2]==q);if(c)compara(c)}if(t=='pessoa'&&P[q]&&abre(q))pessoa(q);if(t=='lugar'&&L[q]){if(!FATOS[q].some(f=>doRamo(f.k)))poeRamo('');if(!FATOS[q].some(f=>doRamo(f.k)))return recomeca(TODA);lugar(q)}if(t=='fonte'&&F[q])fonte(q);if(t=='conte')acrescentar()}
+ if(t!='doc'&&t!='par')V.classList.remove('on');PR.classList.remove('on');if(!['pessoa','lugar','fonte','conte','lado'].includes(t)){PN.classList.remove('on');naTela='';marca()}
+ if(t=='doc'&&D[q])doc(q);if(t=='par'){const c=C.find(c=>c[0]+'+'+c[2]==q);if(c)compara(c)}if(t=='pessoa'&&P[q]&&abre(q))pessoa(q);if(t=='lugar'&&L[q]){if(!FATOS[q].some(f=>doRamo(f.k)))poeRamo('');if(!FATOS[q].some(f=>doRamo(f.k)))return recomeca(TODA);lugar(q)}if(t=='fonte'&&F[q])fonte(q);if(t=='conte')acrescentar();if(t=='lado'&&casa)lado()}
 addEventListener('hashchange',rotear);
 $$('#abas button').forEach(b=>b.onclick=()=>location.hash=b.dataset.a);$('#baixar button').onclick=()=>print();
 $$('#zoom button,#cheio button').forEach(b=>b.onclick=()=>{const z=+b.dataset.z;if(zg[aba])return zoomG(z);z?(aba=='lugares'?pL:pA).perto(z):aba=='lugares'?vaiMapa(1):cabeA(1)});
@@ -284,7 +294,7 @@ const QM=$('#quem'),grupos=Object.keys(PAIS).filter(k=>POS[k]?.g<4&&PAIS[k].ever
 // Quem já morreu não responde "sou eu": fica à parte, para os descendentes. Quem morreu criança não aparece.
 const crianca=a=>{const m=/(\d{4})–(\d{4})/.exec(a||'');return m&&m[2]-m[1]<15};
 const grupo=(k,vivos)=>{const ns=[[nome(k),vivo(k)],...irmaos(k).filter(i=>!i[3]&&!/^Menin/.test(i[0])&&!crianca(i[1])).map(i=>[i[0],!i[1]&&!i[2]&&!FALECIDOS.includes(i[0])])].filter(n=>n[1]==vivos);return ns.length?`<section><h2>Filhos de ${PAIS[k].map(q=>prim(nome(q))).join(' e ')}</h2><div>${ns.map(([n])=>`<button data-eu="${k}|${prim(n)}" style="--c:${cor(k,.45)}">${n}</button>`).join('')}</div></section>`:''};
-const primos=k=>SOBRINHOS.filter(s=>s[0]==k).map(([,pai,par,fs])=>`<section><h2>Filhos de ${juntas([pai,par].filter(Boolean))}</h2><div>${fs.map(f=>`<button data-eu="${k}|${f}|${pai}" style="--c:${cor(k,.45)}">${f}</button>`).join('')}</div></section>`).join('');
+const primos=k=>SOBRINHOS.filter(s=>s[0]==k).map(([,pai,,par,fs])=>`<section><h2>Filhos de ${juntas([pai,par].filter(Boolean))}</h2><div>${fs.map(f=>`<button data-eu="${k}|${f}|${pai}" style="--c:${cor(k,.45)}">${f}</button>`).join('')}</div></section>`).join('');
 $('#nomes').innerHTML=grupos.map(k=>grupo(k,true)+primos(k)).join('')+`<details><summary>Quem já faleceu e gerações mais antigas${ic('baixo')}</summary>${grupos.map(k=>grupo(k,false)).join('')}</details>`;
 $('#falta').innerHTML=entrar();
 function pergunta(){QM.hidden=false;$('.x',QM).hidden=!aparelho();QM.scrollTop=0;$('h1',QM).focus()}

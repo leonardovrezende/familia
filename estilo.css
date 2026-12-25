@@ -58,6 +58,8 @@ body[data-aba=historia]{--bg:#fff}
 button.lin:hover,button.lin[aria-selected=true]{background:#efefe7}
 .lin b{display:block;font-weight:500}.lin small{color:var(--soft);display:block;font-size:13px}
 .fora{opacity:.28}
+.legenda{flex-wrap:wrap;gap:4px 14px!important}.legenda span{display:flex;align-items:center;gap:6px}.legenda i{width:13px;height:13px;border-radius:4px}.legenda .risco{width:20px;background:repeating-linear-gradient(135deg,#b9bbb3 0 2.5px,#e3e4dd 2.5px 5px)}
+[data-lado]{cursor:pointer}[data-lado] .set{stroke:#7d9488;stroke-width:1.5;stroke-dasharray:6 5}
 #fatos button:disabled{opacity:.35;cursor:default}
 .irmao{padding-block:6px}.irmao small{line-height:1.45}
 .lin .i{margin-left:auto;color:var(--soft)}
