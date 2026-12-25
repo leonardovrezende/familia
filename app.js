@@ -36,6 +36,10 @@ const letras=n=>n.split(' ').filter(w=>/^[A-ZÀ-Ý]/.test(w)).filter((w,i,a)=>i=
 const avIrmao=(i,k)=>`<span class="av" style="--c:${cor(k,.45)}" aria-hidden="true">${letras(i[0])}</span>`;
 const linhaIrmao=(i,k)=>`<div class="lin irmao">${avIrmao(i,k)}<span><b>${i[0]}</b><small>${i[1]?i[1]+(/^ \[/.test(i[2])?'':' · '):''}${cita(i[2]||'')}</small></span></div>`;
 const anoDe=s=>+(/\d{4}/.exec(s||'')?.[0]||9999);
+// Quem sabe algo escreve pelo WhatsApp e escolhe Leonardo nos próprios contatos: nenhum número fica no site
+const SITE='https://leonardovrezende.github.io/familia/';
+const conte=(assunto,onde)=>`<a class="conte" href="https://wa.me/?text=${encodeURIComponent(`Oi, Leonardo! É sobre ${assunto}.\n${SITE}#${onde}\n\nO que eu sei: `)}" target="_blank" rel="noopener">${ic('fala')}Contar pelo WhatsApp</a><small>Escolha Leonardo nos seus contatos. Pode mandar foto e documento na mesma conversa. Ele confere tudo antes de pôr no site.</small>`;
+const ajuda=k=>`<section class="ajuda"><h3>Você sabe algo sobre ${nome(k).split(' ')[0]}?</h3>${(FALTA[k]||[]).map(q=>`<p>${q}</p>`).join('')}${conte(nome(k)+(P[k].y?` (${P[k].y})`:''),'arvore/pessoa/'+k)}</section>`;
 const gente=ks=>{const q=ks.filter(abre);return q.length?`<div class="gente"><div>${q.slice(0,4).map(av).join('')}</div><p>${juntas(q.map(k=>`<button data-pessoa="${k}">${nome(k)}</button>`))}</p></div>`:''};
 
 // Arrastar, rolar e pinçar
@@ -126,7 +130,7 @@ function vaiMapa(an){const q=caixa(56,-46,-24,20);baseL=q[2];an?pL.vai(...q):pL.
 
 // História
 const trata=s=>cita(s).replace(/\[\[(\w+)\|([^\]]+)\]\]/g,(_,k,t)=>`<a data-pessoa="${k}" role="button" tabindex="0">${t}</a>`);
-$('#texto').innerHTML=`<h1>Minha família</h1><p class="sub">As histórias dos Knaak, dos Krüger, dos Rezende e dos Vitorio, contadas pelos documentos.</p>`+H.map(([c,t,x],i)=>`<section id="cap${i}"><div class="cap">${c}</div><h2>${t}</h2>${x[0]=='-'?`<ul>${x.split('\n').map(l=>`<li>${l.slice(2)}</li>`).join('')}</ul>`:x.split('\n\n').map(p=>{const m=p.match(/^\{\{(\w+)\|(.+)\}\}$/);return m?`<figure><button data-doc="${m[1]}" aria-label="Abrir: ${D[m[1]].t}"><img src="img/trecho/${D[m[1]].f}.jpg" alt=""></button><figcaption>${m[2]}</figcaption></figure>`:`<p>${trata(p)}</p>`}).join('')}</section>`).join('');
+$('#texto').innerHTML=`<h1>Minha família</h1><p class="sub">As histórias dos Knaak, dos Krüger, dos Rezende e dos Vitorio, contadas pelos documentos.</p>`+H.map(([c,t,x],i)=>`<section id="cap${i}"><div class="cap">${c}</div><h2>${t}</h2>${x[0]=='-'?`<ul>${x.split('\n').map(l=>`<li>${l.slice(2)}</li>`).join('')}</ul>`:x.split('\n\n').map(p=>{const m=p.match(/^\{\{(\w+)\|(.+)\}\}$/);return m?`<figure><button data-doc="${m[1]}" aria-label="Abrir: ${D[m[1]].t}"><img src="img/trecho/${D[m[1]].f}.jpg" alt=""></button><figcaption>${m[2]}</figcaption></figure>`:`<p>${trata(p)}</p>`}).join('')}</section>`).join('')+`<section class="ajuda"><h3>Falta alguém ou alguma história?</h3><p>Uma foto antiga, uma certidão guardada ou uma lembrança podem resolver o que os arquivos não respondem.</p>${conte('a nossa família','historia')}</section>`;
 $('#trilho').innerHTML=H.map((h,i)=>`<button data-c="${i}" aria-label="${h[1]}" title="${h[1]}"></button>`).join('');
 $$('#trilho button').forEach(b=>b.onclick=()=>$('#cap'+b.dataset.c).scrollIntoView({behavior:'smooth'}));
 $('#historia').addEventListener('scroll',()=>{let n=-1;H.forEach((_,i)=>{if($('#cap'+i).getBoundingClientRect().top<innerHeight*.5)n=i});$$('#trilho button').forEach((b,i)=>b.classList.toggle('on',i==n))});
@@ -147,15 +151,16 @@ function pessoa(k){const p=P[k],pais=(PAIS[k]||[]).filter(Boolean),filhos=Object
  const tem={vida:1,familia:pais.length+filhos.length+par.length+irmaos(k).length,fontes:p.docs.length+p.fontes.length,notas:p.a},s=tem[secao]?secao:'vida',onde=terra(k),c=caminho(k);
  const gr=(t,l)=>l.length?`<h3>${t}</h3>${l.map(q=>linha(q)).join('')}`:'';
  const lista=(t,l)=>l.length?`<h3>${t}</h3>${l.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('')}`:'';
- const corpo={vida:()=>(c.length>1?`<details class="caminho"><summary>${ic('fio')}Caminho até Leonardo${ic('dir')}</summary>${c.map(q=>linha(q)).join('')}</details>`:'')+(pos[k]?.prov?`<p class="aviso">Ligação provável com a família: ainda falta um documento que a prove.</p>`:'')+(BIO[k]?`<p class="bio">${cita(BIO[k])}</p>`:'')
+ const corpo={vida:()=>(c.length>1?`<details class="caminho"><summary>${ic('fio')}Caminho até Leonardo${ic('dir')}</summary>${c.map(q=>linha(q)).join('')}</details>`:'')+(pos[k]?.prov?`<p class="aviso">Ligação provável com a família: ainda falta um documento que a prove.</p>`:'')+(BIO[k]?`<p class="bio">${cita(BIO[k])}</p>`:'')+(FALTA[k]&&p.vida.length>1?`<button class="falta">${ic('fala')}${conta(FALTA[k].length,'pergunta','perguntas')} em aberto: você sabe?</button>`:'')
    +tira(p.docs,`<button data-ir="fontes">${conta(p.docs.length,'imagem','imagens')}${ic('dir')}</button>`)+(p.vida.length?`<div class="tit"><h3>Fatos da vida</h3></div><ol class="vida">${p.vida.map(evento).join('')}</ol>`:'')+(p.fatos.length?`<div class="tit"><h3>Outros dados</h3></div><dl>${p.fatos.map(([a,b])=>`<div><dt>${a}</dt><dd>${cita(b)}</dd></div>`).join('')}</dl>`:''),
   familia:()=>gr('Pais',pais)+lista('Irmãos',irmaos(k).map(i=>[anoDe(i[1]),linhaIrmao(i,k)]))+gr(par.length>1?'Cônjuges':'Cônjuge',par)+lista('Filhos',filhos.flatMap(f=>[[anoDe(P[f].y),linha(f)],...filhosDe(k,f).map(i=>[anoDe(i[1]),linhaIrmao(i,f)])])),
   fontes:()=>p.docs.map(cartao).join('')+(p.fontes.some(n=>semDoc(n,p.docs))?`<h3>${p.docs.length?'Outras fontes':'Fontes'}</h3>`:'')+p.fontes.filter(n=>semDoc(n,p.docs)).map(n=>`<button class="lin" data-fonte="${n}"><span class="av">${n}</span><span><b>${F[n][0]}</b><small>${F[n][1]}</small></span>${ic('dir')}</button>`).join(''),
   notas:()=>`<p class="bio">${cita(p.a)}</p>`}[s]();
- casca('p'+k,{selo:av(k),titulo:p.n,sub:`<small>${[parente(k),p.y].filter(Boolean).join(' · ')}</small>`,corpo,
+ casca('p'+k,{selo:av(k),titulo:p.n,sub:`<small>${[parente(k),p.y].filter(Boolean).join(' · ')}</small>`,corpo:corpo+ajuda(k),
   acoes:`<div class="acoes"><button data-mostra="${k}">${ic('ramo')}Mostrar na árvore</button>${onde?`<button data-lugar="${onde}">${ic('pino')}Ver no mapa</button>`:''}</div>`,
   abas:`<div class="gruda"><div class="seg">${[['vida','Vida'],['familia','Família'],['fontes','Fontes'],['notas','Notas']].filter(a=>tem[a[0]]).map(([a,b])=>`<button data-ir="${a}" aria-pressed="${a==s}">${b}</button>`).join('')}</div></div>`});
  $$('[data-ir]',PN).forEach(b=>b.onclick=()=>{secao=b.dataset.ir;pessoa(k)});marca(k);
+ const at=$('.falta',PN);if(at)at.onclick=()=>$('.ajuda',PN).scrollIntoView({behavior:calmo?'auto':'smooth',block:'center'});
  $('[data-mostra]',PN).onclick=()=>{location.hash='arvore'+(peq()?'':'/pessoa/'+k);setTimeout(()=>naArvore(k),60)}}
 function fonte(n){const [t,o,u,ds=[]]=F[n],q=Object.keys(P).filter(k=>abre(k)&&P[k].fontes.includes(n));
  casca('f'+n,{selo:`<span class="av" aria-hidden="true">${n}</span>`,titulo:t,sub:`<small>Fonte ${n}</small>`,corpo:`<p>${o}</p>${u?`<p class="orig"><a href="${u}" target="_blank" rel="noopener">Abrir o original na internet</a></p>`:''}${ds.length?'<h3>No site</h3>'+ds.map(cartao).join(''):''}${q.length?`<h3>Pessoas que citam esta fonte</h3>${q.map(k=>linha(k)).join('')}`:''}`});marca()}

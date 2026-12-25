@@ -736,6 +736,108 @@ var IRMAOS={
   ]
  ]
 };
+var FALTA={
+ "gustavo": [
+  "Quando e onde ele morreu, e onde está enterrado?",
+  "Quando e onde ele casou com Francisca?"
+ ],
+ "francisca": [
+  "Em que dia de 1917 ela nasceu, e onde?",
+  "Alguém tem uma foto dela com Gustavo?"
+ ],
+ "jose": [
+  "Como se chamavam os avós dele, os pais de Crizanto e os de Silvina?"
+ ],
+ "homero": [
+  "Alguém tem um documento dele? Falta saber se o nome era Rezende ou Resende.",
+  "Quando e onde ele casou com Olinda?",
+  "Zeca e Holanda são apelidos? Qual é o nome completo deles?"
+ ],
+ "olinda": [
+  "Quando e onde ela casou com Homero?",
+  "Qual é o nome completo dos irmãos dela?"
+ ],
+ "crizanto": [
+  "Como se chamavam os pais dele?",
+  "Quando e onde ele morreu?"
+ ],
+ "silvina": [
+  "Como se chamavam os pais dela? Ela pode ser neta de Cleto Lombardi, de Ibiraçu.",
+  "Quando e onde ela morreu?"
+ ],
+ "josesev": [
+  "Quando e onde ele casou com Eponina?",
+  "Quando e onde ele morreu?"
+ ],
+ "eponina": [
+  "Quando e onde ela nasceu?",
+  "Quando e onde ela morreu?"
+ ],
+ "albertok": [
+  "Quando e onde ele nasceu?",
+  "Quando e onde ele morreu?"
+ ],
+ "hulda": [
+  "Em que ano ela morreu?",
+  "Alguém tem o batismo ou o casamento dela? Falta o papel que diz quem eram os pais."
+ ],
+ "julius": [
+  "Alguém tem uma foto de Julius e Luise, ou da casa no Córrego do Flores?"
+ ],
+ "luise": [
+  "Quando e onde ela morreu? Em dezembro de 1944 ainda vivia."
+ ],
+ "daniel": [
+  "Quando e onde ele morreu? Foi antes de junho de 1941."
+ ],
+ "margarida": [
+  "Quando e onde ela morreu?"
+ ],
+ "severino": [
+  "Como se chamavam os pais dele?",
+  "Onde ele está enterrado?"
+ ],
+ "cecilia": [
+  "Quando e onde ela morreu?",
+  "Como se chamavam os pais dela?"
+ ],
+ "sebastiao": [
+  "De que cidade de Minas ele veio?"
+ ],
+ "rosam": [
+  "Como se chamavam os pais dela?"
+ ],
+ "albertop": [
+  "Quando e onde ele morreu? Em novembro de 1944 ainda vivia."
+ ],
+ "albertov": [
+  "Quando e onde ele morreu? Foi antes de dezembro de 1944."
+ ],
+ "mariav": [
+  "Quando e onde ela morreu? Foi antes de dezembro de 1944."
+ ],
+ "hugo": [
+  "Quando e onde ele morreu? Em outubro de 1903 ainda vivia."
+ ],
+ "hermann": [
+  "De que aldeia da Pomerânia ele era? A família só morou em Natzmersdorf depois."
+ ],
+ "wilhelmine": [
+  "Como se chamava o pai dela?"
+ ],
+ "mariab": [
+  "Quando e onde ela morreu?"
+ ],
+ "eduardw": [
+  "Quando e onde ele morreu? Em janeiro de 1898 ainda vivia."
+ ],
+ "rosalien": [
+  "Como se chamavam os pais dela?"
+ ],
+ "carln": [
+  "Em que navio vieram os Neitzke?"
+ ]
+};
 var VIVOS=[
  "leonardo",
  "jussara",
