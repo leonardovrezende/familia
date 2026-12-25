@@ -1999,42 +1999,42 @@ var L={
 };
 var H=[
  [
-  "Capítulo 1 · 1866–1869",
+  "Knaak · Capítulo 1 · 1866–1869",
   "Um menino em Natzmersdorf",
   "Na noite de 10 de julho de 1866, em uma aldeia da Pomerânia chamada Natzmersdorf, nasceu [[julius|Carl Wilhelm Julius Knaak]]. O pai, [[hermann|Hermann]], trabalhava nas terras dos outros. A mãe, [[wilhelmine|Wilhelmine]], tinha uns 24 anos e já cuidava de Albert, Hermann e Bertha. [29]\n\n{{nascimento|O batismo de Julius, em 22 de julho de 1866.}}\n\nO livro da igreja diz ainda quem foram os padrinhos: um diarista, um oleiro e uma moça chamada Albertine Reimer, todos da mesma aldeia. [29]\n\nEm 7 de fevereiro de 1869 nasceu mais um menino, Hermann Gustav Albert. Viveu vinte e cinco dias. Foi sepultado em 7 de março. [29]\n\n{{bebe|O batismo e o óbito do bebê, no mesmo livro.}}"
  ],
  [
-  "Capítulo 2 · 1869–1872",
+  "Knaak · Capítulo 2 · 1869–1872",
   "Quarenta e seis dias de mar",
   "Um mês depois do enterro, a família estava em Hamburgo. O veleiro Gutenberg partiu em 5 de abril. [1] Hermann aparece na lista como lavrador, de 32 anos, com Wilhelmine e os quatro filhos. Julius tinha dois anos. [37]\n\nEles não foram sozinhos. Na linha de baixo estão [[charlotte|Charlotte Brumm]], de 52 anos, e Carl, de 24: a mãe e o irmão de Wilhelmine. Também estavam a bordo Hermann e Emilie Schmöker, padrinhos do bebê que morreu em março. [29, 37]\n\n{{navio|Os Knaak e os Brumm na lista do Gutenberg.}}\n\nEm 21 de maio o navio chegou a Vitória. De lá, a família subiu o rio Santa Maria até o Porto do Cachoeiro, na colônia de Santa Leopoldina. [2] Anos depois, Hermann tinha dois lotes, um monjolo e três mil pés de café. [59]\n\nTrês anos depois, a aldeia veio atrás. Em abril de 1872, 42 moradores de Natzmersdorf embarcaram no Anna Helene, e entre eles havia outra família Knaak: Friedrich, Henriette e cinco filhos. [47] Ele e Hermann podiam ser irmãos ou primos. Nenhum documento diz.\n\n{{annahelene|A família de Friedrich Knak na lista do Anna Helene.}}"
  ],
  [
-  "Capítulo 3 · 1859–1870",
+  "Ahnert e Plaster · Capítulo 3 · 1859–1870",
   "Os saxões e o alfaiate",
   "Outra família já conhecia aquele caminho. Quase dez anos antes, em outubro de 1859, [[gottfried|Gottfried Ahnert]], lavrador de Chemnitz, tinha embarcado em Hamburgo aos 58 anos, com a esposa, [[johanna|Johanna]], e sete filhos. Um deles, [[hugo|Hugo]], tinha 16 anos quando chegou ao Espírito Santo. [2, 43]\n\n{{robert|Os Ahnert na lista do Robert, em 1859.}}\n\nE menos de um mês depois dos Knaack chegou o alfaiate [[heinrich|Heinrich Plaster]], da Pomerânia, com a filha [[bertha|Bertha]], de 20 anos. [2, 38]\n\n{{fichte|Os Plaster na lista do J. G. Fichte.}}\n\nHugo e Bertha são os pais de [[luise|Luise]], que nasceu na colônia em 20 de agosto de 1870. [5, 20] Hugo é o rapaz da lista do Robert: por volta de 1870, ele e Bertha moravam com Gottfried e Johanna na colônia. [56] Na lista, o nome dele ficou em branco.\n\n{{ahnert|Os Ahnert na lista da colônia, com Bertha.}}\n\nPara Bertha, os nomes e as idades combinam, mas ainda falta o documento que diga, com todas as letras, que ela é a filha de Heinrich."
  ],
  [
-  "Capítulo 4 · 1880–1906",
+  "Knaak · Capítulo 4 · 1880–1906",
   "Um casamento e um nome trocado",
   "Julius foi confirmado na igreja luterana em 1880. [6] Em 2 de setembro de 1887, aos 21 anos, casou com Luise, de 17, em Santa Maria de Jetibá. [5]\n\n{{casamento|O casamento de Julius e Luise, em 1887.}}\n\nO pastor anotou que o noivo tinha nascido em “Natzmannsdorf, Pomerânia”. [5] Errou o nome da aldeia por poucas letras. Foi essa linha que levou ao livro da igreja de Neukirchen, onde estava o batismo de 1866, com a mesma data e os mesmos pais. [29]\n\nHermann morreu em 31 de março de 1900, de febre tropical, aos 62 anos. [17] Seis anos depois nasceu [[gustavo|Gustav Emil]], batizado em Santa Joana, com o registro ainda em alemão. [3]\n\n{{batismo|O batismo de Gustav Emil, em 17 de junho de 1906.}}"
  ],
  [
-  "Capítulo 5 · 1921–1942",
+  "Knaak · Capítulo 5 · 1921–1942",
   "De Julius a Julio",
   "Em 1921, o jornal Diario da Manhã publicou um edital de terras no Córrego do Flores, onde hoje é Itaguaçu. Entre os vizinhos do terreno estava Julio Knaak. Quem pedia a terra eram dois Plaster. [92]\n\n{{terras|O edital de 17 de maio de 1921.}}\n\nQuando ele morreu, em 16 de janeiro de 1942, o cartório escreveu Julio. Os pais viraram Germano e Guilhermina. O registro diz até que ele nasceu no Espírito Santo. [7] Tinha chegado com dois anos.\n\n{{obito|O óbito de Julio Knaak, em 1942.}}"
  ],
  [
-  "Capítulo 6",
+  "Knaak e Queiroz · Capítulo 6",
   "Gustavo e Francisca",
   "Gustav Emil virou Gustavo e casou com [[francisca|Francisca Queiroz]]. O pai dela, [[daniel|Daniel]], vinha dos Queiroz de Cariacica. A mãe, [[margarida|Margarida]], era uma Babilon, família de Merl, nas margens do rio Mosela. O avô [[mathias|Mathias]] tinha 13 anos quando chegou, em 1872, no navio Ceres. [2] Adulto, casou com [[mariab|Maria Kallaart]], uma holandesa da Zelândia que tinha ficado viúva, e foi morar nos lotes que eram do primeiro marido dela. [59, 61]\n\n{{lote115|O lote 115 passa de João Verdun a Mathias.}}\n\nEm janeiro de 1881 a matrícula da colônia já mostra os dois com Margarida, nascida em 14 de setembro de 1879. [60]\n\n{{familia1881|Mathias, Maria e os filhos na matrícula.}}\n\nGustavo e Francisca são os pais de Angelina, que casou com [[jose|José Bonifácio Vitorio]], de Ibiraçu. Jussara é filha deles. [9, 10]"
  ],
  [
-  "Capítulo 7",
+  "Vitorio · Capítulo 7",
   "Os Vitorio de Ibiraçu",
   "José Bonifácio era filho de [[crizanto|Crizanto Vitorio]], lavrador, e de [[silvina|Silvina Lombardi]], os dois nascidos no Espírito Santo. Quase tudo o que se sabe deles vem de dois registros tristes. Maria, a filha, morreu em fevereiro de 1943, com oito meses, em Santa Maria. [87] Ismael morreu em setembro de 1946, com nove meses, em Cachoeiro Comprido. [27] José Bonifácio nasceu no ano seguinte. [9]\n\nEm Santa Maria viveu também uma família Lombardi vinda da Itália. Cleto, a mulher, Cesira Scalambra, e os filhos saíram de Ferrara e chegaram a Santa Cruz em 29 de setembro de 1891, no navio Ádria. [91] Cesira morreu em Santa Maria em 1939 [89], e Cleto, em Aricanga, em 1943. [88]\n\nSilvina pode ser neta de Cleto e Cesira. O sobrenome e o lugar combinam, mas nenhum documento encontrado até agora diz quem eram os pais dela."
  ],
  [
-  "Capítulo 8",
+  "Rezende e Krüger · Capítulo 8",
   "Os Rezende e os Krüger",
   "Do lado de Vanderlei, a história passa por Serra Pelada, em Afonso Cláudio. O pai dele, [[homero|Homero de Rezende]], era marceneiro. A mãe, [[olinda|Olinda]], era uma Krüger. Os avós dela eram Krüger e Volfgram. [21, 23]\n\nO avô Volfgram era provavelmente [[albertov|Alberto]], que casou com [[mariav|Maria Schulz]] em 1895, na igreja luterana. [67] Os pais dele, [[eduardw|Eduard]] e [[rosalien|Rosalie]], saíram da Pomerânia com seis filhos e chegaram em 1873, no navio Adolph. [2, 57, 60]\n\n{{wolfgram|Os Wolfgram na matrícula da colônia.}}\n\nOs Krüger vieram um ano antes, no Anna Helene. [[augustk|August]] e [[carolinek|Caroline]] saíram de Glietzig, aldeia da mesma paróquia de Julius Knaak, com três meninos. [47, 112] O menor era [[albertop|Albert]], nascido em agosto de 1871.\n\n{{batismoalbert|O batismo de Albert, no mesmo livro em que está o de Julius.}}\n\nEm 1893 Albert casou com [[marta|Marta Neitzke]], nascida no Espírito Santo, filha de [[carln|Carl]] e [[wilhelminen|Wilhelmine]]. [107] Marta morreu em 1944. [104]\n\nJulius Knaak, bisavô de Jussara, e Albert Krüger, bisavô de Vanderlei, foram batizados pela mesma paróquia, com cinco anos de diferença. [29, 112]\n\nJussara e Vanderlei são os pais de Leonardo e Lucas. [11]"
  ],
