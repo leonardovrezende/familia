@@ -23,7 +23,7 @@ const LADO=['pai','mãe'],GR=[['pai','mãe'],['avô','avó'],['bisavô','bisavó
 (function põe(k,g,a0,a1,sexo,ramo,prov){pos[k]={g,a0,a1,sexo,ramo,prov};const p=PAIS[k]||[];const tot=p.filter(Boolean).reduce((s,q)=>s+folhas(q),0);let a=a0;
  p.forEach((q,i)=>{if(!q)return;const w=(a1-a0)*folhas(q)/tot;põe(q,g+1,a,a+w,i,g==1?(k=='vanderlei'?i:2+i):ramo,prov||PROV.includes(k));a+=w})})('leonardo',0,-116,116,0,0,false);
 const cor=(k,al=0)=>{const p=pos[k];if(!p)return'#e2e9e3';const c=p.g==1?(k=='vanderlei'?[190,191,143]:[180,182,188]):COR[p.ramo],t=Math.min(.62,al||(p.g-1)*.11);return`rgb(${c.map(v=>Math.round(v+(255-v)*t))})`};
-const parente=k=>{const p=pos[k];if(!p||!p.g)return'';return GR[p.g-1][p.sexo]+' de Leonardo e Lucas'};
+const parente=k=>{const p=pos[k];if(!p||!p.g)return'';return GR[p.g-1][p.sexo]+' de Leonardo'};
 const av=k=>`<span class="av" style="--c:${cor(k,.45)}" aria-hidden="true">${ini(k)}</span>`;
 const refDoc=d=>d?`<button class="ref" data-doc="${d}">${ic('doc')}${D[d].t}</button>`:'';
 const linha=(k,extra)=>{const t=abre(k)?'button':'div';return`<${t} class="lin" ${abre(k)?`data-pessoa="${k}"`:''}>${av(k)}<span><b>${nome(k)}</b><small>${[extra??parente(k),P[k].y].filter(Boolean).join(' · ')}</small></span>${abre(k)?ic('dir'):''}</${t}>`};
@@ -55,7 +55,7 @@ for(const k in pos){const {g,a0,a1,prov}=pos[k];if(!g)continue;const r0=R[g-1],r
  else{const r=(r0+r1)/2,l=quebra(nome(k),14),fs=l.length>2&&a1-a0<12?14.5:16.5,lh=fs*1.12,y=(P[k].y||'').replace('n. por volta de ','c. ').replace('n. ','n. '),h=l.length*lh+(y?14:0),rot=am<-12?90:-90;
   t=`<g transform="rotate(${am}) translate(0 ${-r}) rotate(${rot})">${l.map((s,i)=>`<text font-size="${fs}" y="${(-h/2+lh*(i+.5)).toFixed(1)}">${s}</text>`).join('')}${y?`<text class="ano" y="${(h/2-6).toFixed(1)}">${y}</text>`:''}</g>`}
  html+=`<g class="g" data-g="${g}" data-ramo="${pos[k].ramo}" ${abre(k)?`data-k="${k}" data-pessoa="${k}" tabindex="0" role="button"`:''} data-n="${nome(k)}${prov?' (provável)':''}" aria-label="${nome(k)}, ${parente(k)}"><path class="set" d="${d}" fill="${cor(k)}"/>${prov?`<path class="prov" d="${d}" fill="url(#risco)"/>`:''}${t}</g>`}
-GA.innerHTML=`<defs>${defs}</defs>${html}<g class="g"><text y="-14" font-size="23">Leonardo</text><text y="13" font-size="23">e Lucas</text></g>`;
+GA.innerHTML=`<defs>${defs}</defs>${html}<g class="g"><text font-size="23" dominant-baseline="central">Leonardo</text></g>`;
 const pA=panzoom($('#arvore .palco'),s=>{GA.setAttribute('transform',`translate(${s.x} ${s.y}) scale(${s.k})`);GA.classList.toggle('de-perto',s.k/baseA>1.6);mostra(s.k/baseA)},()=>.15,()=>5);
 // Enquadra as pessoas escolhidas, ou o leque todo, no espaço que as barras e o painel deixam livre
 let baseA=1;const enquadrA=(els,max=9)=>{const b=els.reduce((a,e)=>{const q=e.getBBox();return[Math.min(a[0],q.x),Math.min(a[1],q.y),Math.max(a[2],q.x+q.width),Math.max(a[3],q.y+q.height)]},[1e9,1e9,-1e9,-1e9]),w=livre(),h=pA.el.clientHeight,m=peq()?[8,140,130]:[40,92,96],k=Math.min((w-m[0]*2)/(b[2]-b[0]),(h-m[1]-m[2])/(b[3]-b[1]),max);return[(w-(b[0]+b[2])*k)/2,m[1]+(h-m[1]-m[2]-(b[1]+b[3])*k)/2,k]};
@@ -115,7 +115,7 @@ function vaiMapa(an){const q=caixa(56,-46,-24,20);baseL=q[2];an?pL.vai(...q):pL.
 
 // História
 const trata=s=>cita(s).replace(/\[\[(\w+)\|([^\]]+)\]\]/g,(_,k,t)=>`<a data-pessoa="${k}" role="button" tabindex="0">${t}</a>`);
-$('#texto').innerHTML=`<h1>Nossa família</h1><p class="sub">As histórias dos Knaak, dos Krüger, dos Rezende e dos Vitorio, contadas pelos documentos.</p>`+H.map(([c,t,x],i)=>`<section id="cap${i}"><div class="cap">${c}</div><h2>${t}</h2>${x[0]=='-'?`<ul>${x.split('\n').map(l=>`<li>${l.slice(2)}</li>`).join('')}</ul>`:x.split('\n\n').map(p=>{const m=p.match(/^\{\{(\w+)\|(.+)\}\}$/);return m?`<figure><button data-doc="${m[1]}" aria-label="Abrir: ${D[m[1]].t}"><img src="img/trecho/${D[m[1]].f}.jpg" alt=""></button><figcaption>${m[2]}</figcaption></figure>`:`<p>${trata(p)}</p>`}).join('')}</section>`).join('');
+$('#texto').innerHTML=`<h1>Minha família</h1><p class="sub">As histórias dos Knaak, dos Krüger, dos Rezende e dos Vitorio, contadas pelos documentos.</p>`+H.map(([c,t,x],i)=>`<section id="cap${i}"><div class="cap">${c}</div><h2>${t}</h2>${x[0]=='-'?`<ul>${x.split('\n').map(l=>`<li>${l.slice(2)}</li>`).join('')}</ul>`:x.split('\n\n').map(p=>{const m=p.match(/^\{\{(\w+)\|(.+)\}\}$/);return m?`<figure><button data-doc="${m[1]}" aria-label="Abrir: ${D[m[1]].t}"><img src="img/trecho/${D[m[1]].f}.jpg" alt=""></button><figcaption>${m[2]}</figcaption></figure>`:`<p>${trata(p)}</p>`}).join('')}</section>`).join('');
 $('#trilho').innerHTML=H.map((h,i)=>`<button data-c="${i}" aria-label="${h[1]}" title="${h[1]}"></button>`).join('');
 $$('#trilho button').forEach(b=>b.onclick=()=>$('#cap'+b.dataset.c).scrollIntoView({behavior:'smooth'}));
 $('#historia').addEventListener('scroll',()=>{let n=-1;H.forEach((_,i)=>{if($('#cap'+i).getBoundingClientRect().top<innerHeight*.5)n=i});$$('#trilho button').forEach((b,i)=>b.classList.toggle('on',i==n))});
@@ -135,7 +135,7 @@ const terra=k=>{const c={};for(const n in FATOS)for(const f of FATOS[n])if(f.k==
 function pessoa(k){const p=P[k],pais=(PAIS[k]||[]).filter(Boolean),filhos=Object.keys(PAIS).filter(f=>PAIS[f].includes(k)),par=[...new Set([...filhos.flatMap(f=>PAIS[f]),...CASAL.filter(c=>c.includes(k)).flat()])].filter(q=>q&&q!=k);
  const tem={vida:1,familia:pais.length+filhos.length+par.length,fontes:p.docs.length+p.fontes.length,notas:p.a},s=tem[secao]?secao:'vida',onde=terra(k),c=caminho(k);
  const gr=(t,l)=>l.length?`<h3>${t}</h3>${l.map(q=>linha(q)).join('')}`:'';
- const corpo={vida:()=>(c.length>1?`<details class="caminho"><summary>${ic('fio')}Caminho até Leonardo e Lucas${ic('dir')}</summary>${c.map(q=>linha(q)).join('')}</details>`:'')+(pos[k]?.prov?`<p class="aviso">Ligação provável com a família: ainda falta um documento que a prove.</p>`:'')+(BIO[k]?`<p class="bio">${cita(BIO[k])}</p>`:'')
+ const corpo={vida:()=>(c.length>1?`<details class="caminho"><summary>${ic('fio')}Caminho até Leonardo${ic('dir')}</summary>${c.map(q=>linha(q)).join('')}</details>`:'')+(pos[k]?.prov?`<p class="aviso">Ligação provável com a família: ainda falta um documento que a prove.</p>`:'')+(BIO[k]?`<p class="bio">${cita(BIO[k])}</p>`:'')
    +tira(p.docs,`<button data-ir="fontes">${conta(p.docs.length,'imagem','imagens')}${ic('dir')}</button>`)+(p.vida.length?`<div class="tit"><h3>Fatos da vida</h3></div><ol class="vida">${p.vida.map(evento).join('')}</ol>`:'')+(p.fatos.length?`<div class="tit"><h3>Outros dados</h3></div><dl>${p.fatos.map(([a,b])=>`<div><dt>${a}</dt><dd>${cita(b)}</dd></div>`).join('')}</dl>`:''),
   familia:()=>gr('Pais',pais)+gr(par.length>1?'Cônjuges':'Cônjuge',par)+gr('Filhos nesta árvore',filhos),
   fontes:()=>p.docs.map(cartao).join('')+(p.fontes.some(n=>semDoc(n,p.docs))?`<h3>${p.docs.length?'Outras fontes':'Fontes'}</h3>`:'')+p.fontes.filter(n=>semDoc(n,p.docs)).map(n=>`<button class="lin" data-fonte="${n}"><span class="av">${n}</span><span><b>${F[n][0]}</b><small>${F[n][1]}</small></span>${ic('dir')}</button>`).join(''),

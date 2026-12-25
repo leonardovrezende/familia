@@ -3,10 +3,6 @@ var PAIS={
   "vanderlei",
   "jussara"
  ],
- "lucas": [
-  "vanderlei",
-  "jussara"
- ],
  "vanderlei": [
   "homero",
   "olinda"
@@ -149,7 +145,6 @@ var CASAL=[
 ];
 var VIVOS=[
  "leonardo",
- "lucas",
  "jussara",
  "vanderlei",
  "angelina"
@@ -2036,7 +2031,7 @@ var H=[
  [
   "Rezende e Krüger · Capítulo 8",
   "Os Rezende e os Krüger",
-  "Do lado de Vanderlei, a história passa por Serra Pelada, em Afonso Cláudio. O pai dele, [[homero|Homero de Rezende]], era marceneiro. A mãe, [[olinda|Olinda]], era uma Krüger. Os avós dela eram Krüger e Volfgram. [21, 23]\n\nO avô Volfgram era provavelmente [[albertov|Alberto]], que casou com [[mariav|Maria Schulz]] em 1895, na igreja luterana. [67] Os pais dele, [[eduardw|Eduard]] e [[rosalien|Rosalie]], saíram da Pomerânia com seis filhos e chegaram em 1873, no navio Adolph. [2, 57, 60]\n\n{{wolfgram|Os Wolfgram na matrícula da colônia.}}\n\nOs Krüger vieram um ano antes, no Anna Helene. [[augustk|August]] e [[carolinek|Caroline]] saíram de Glietzig, aldeia da mesma paróquia de Julius Knaak, com três meninos. [47, 112] O menor era [[albertop|Albert]], nascido em agosto de 1871.\n\n{{batismoalbert|O batismo de Albert, no mesmo livro em que está o de Julius.}}\n\nEm 1893 Albert casou com [[marta|Marta Neitzke]], nascida no Espírito Santo, filha de [[carln|Carl]] e [[wilhelminen|Wilhelmine]]. [107] Marta morreu em 1944. [104]\n\nJulius Knaak, bisavô de Jussara, e Albert Krüger, bisavô de Vanderlei, foram batizados pela mesma paróquia, com cinco anos de diferença. [29, 112]\n\nJussara e Vanderlei são os pais de Leonardo e Lucas. [11]"
+  "Do lado de Vanderlei, a história passa por Serra Pelada, em Afonso Cláudio. O pai dele, [[homero|Homero de Rezende]], era marceneiro. A mãe, [[olinda|Olinda]], era uma Krüger. Os avós dela eram Krüger e Volfgram. [21, 23]\n\nO avô Volfgram era provavelmente [[albertov|Alberto]], que casou com [[mariav|Maria Schulz]] em 1895, na igreja luterana. [67] Os pais dele, [[eduardw|Eduard]] e [[rosalien|Rosalie]], saíram da Pomerânia com seis filhos e chegaram em 1873, no navio Adolph. [2, 57, 60]\n\n{{wolfgram|Os Wolfgram na matrícula da colônia.}}\n\nOs Krüger vieram um ano antes, no Anna Helene. [[augustk|August]] e [[carolinek|Caroline]] saíram de Glietzig, aldeia da mesma paróquia de Julius Knaak, com três meninos. [47, 112] O menor era [[albertop|Albert]], nascido em agosto de 1871.\n\n{{batismoalbert|O batismo de Albert, no mesmo livro em que está o de Julius.}}\n\nEm 1893 Albert casou com [[marta|Marta Neitzke]], nascida no Espírito Santo, filha de [[carln|Carl]] e [[wilhelminen|Wilhelmine]]. [107] Marta morreu em 1944. [104]\n\nJulius Knaak, bisavô de Jussara, e Albert Krüger, bisavô de Vanderlei, foram batizados pela mesma paróquia, com cinco anos de diferença. [29, 112]\n\nJussara e Vanderlei são os pais de Leonardo. [11]"
  ],
  [
   "Para continuar",

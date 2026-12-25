@@ -2199,9 +2199,6 @@ var P={
  },
  "leonardo": {
   "n": "Leonardo"
- },
- "lucas": {
-  "n": "Lucas"
  }
 };
 var C=[
