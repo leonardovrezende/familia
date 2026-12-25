@@ -75,9 +75,14 @@ let baseA=1;const enquadrA=(els,max=9)=>{const b=els.reduce((a,e)=>{const q=e.ge
 const livre=()=>innerWidth-(peq()||!PN.classList.contains('on')?0:PN.offsetWidth+16);
 const setores=f=>$$('.g[data-g] .set',GA).filter(e=>{const d=e.parentNode.dataset;return d.g<=geracoes&&(!f||f(d))});
 let geracoes=Math.max(...Object.values(pos).map(p=>p.g));
-function cabeA(an){if(modo!='leque')return;const q=enquadrA(setores());baseA=q[2];an?pA.vai(...q):pA.set(...q)}
+// Ramo escolhido no título ('' é a família toda): vale até escolher outro, ver tudo ou ir a alguém de fora dele
+let ramo=lembra('ramo','');const poeRamo=v=>{ramo=v;guarda('ramo',v);titulo()};
+const titulo=()=>{const e=$('#marca select'),v=aba=='arvore'&&modo=='leque'?ramo:'';e.value=v;$('#marca span').textContent=v?'Família '+e.selectedOptions[0].text:'Minha família';
+ // Esmaece os outros ramos. No primeiro anel, o pai leva aos ramos 0 e 1 e a mãe, aos outros.
+ const pai=$('.g[data-g="1"]',GA);$$('.g[data-g]',GA).forEach(x=>x.classList.toggle('fora',v!=''&&(x.dataset.g==1?(x==pai)!=(v<2):x.dataset.ramo!=v)))};
+function cabeA(an){if(modo!='leque')return;baseA=enquadrA(setores())[2];const q=enquadrA(setores(ramo&&(d=>d.g>1&&d.ramo==ramo)));an?pA.vai(...q):pA.set(...q)}
 const abreLeque=()=>{if(modo!='leque'){guarda('modo','leque');poeModo('leque');cabeA()}};
-const naArvore=k=>{abreLeque();if(pos[k].g>geracoes)poeGer(7);const e=$(`.g[data-k=${k}] .set`,GA);if(e)pA.vai(...enquadrA([e],baseA*2.4))};
+const naArvore=k=>{if(ramo&&(pos[k].g<2||pos[k].ramo!=ramo))poeRamo('');abreLeque();if(pos[k].g>geracoes)poeGer(7);const e=$(`.g[data-k=${k}] .set`,GA);if(e)pA.vai(...enquadrA([e],baseA*2.4))};
 const poeGer=n=>{geracoes=+n;$$('.g[data-g]',GA).forEach(e=>e.style.display=e.dataset.g>geracoes?'none':'');$('#ger select').value=n;$('#ger span').textContent=conta(geracoes,'geração','gerações')};
 const dica=$('#dica');GA.addEventListener('pointermove',e=>{const g=e.target.closest('.g[data-n]');dica.style.opacity=g&&e.pointerType=='mouse'?1:0;if(g){dica.textContent=g.dataset.n;dica.style.left=e.clientX+'px';dica.style.top=e.clientY+'px'}});GA.addEventListener('pointerleave',()=>dica.style.opacity=0);
 // Lista
@@ -86,7 +91,7 @@ let modo=lembra('modo',peq()?'lista':'leque');const poeModo=m=>{modo=m;$('#arvor
 $('#modo select').onchange=e=>{guarda('modo',e.target.value);poeModo(e.target.value);if(modo=='leque')cabeA()};
 $('#ger select').innerHTML=Array.from({length:geracoes-1},(_,i)=>`<option value="${geracoes-i}">${geracoes-i} gerações</option>`).join('');$('#ger select').onchange=e=>{guarda('geracoes',e.target.value);poeGer(e.target.value);cabeA(1)};
 // O título abre os ramos da família: cada um leva ao seu pedaço do leque
-{const e=$('#marca select');e.selectedIndex=-1;e.onchange=()=>{const v=e.value;e.selectedIndex=-1;location.hash='arvore';setTimeout(()=>{abreLeque();poeGer(7);v==''?cabeA(1):pA.vai(...enquadrA(setores(d=>d.g>1&&d.ramo==v)))},60)}}
+$('#marca select').onchange=e=>{const v=e.target.value;location.hash='arvore';setTimeout(()=>{poeRamo(v);poeGer(7);modo=='leque'?cabeA(1):abreLeque();barras()},60)};
 
 // Documentos
 $('#galeria').innerHTML=docs.map((k,i)=>`<button class="peca" data-doc="${k}" style="--r:${[-1.2,.7,-.5,1.1,-.8,.4][i%6]}deg"><img src="img/mini/${D[k].f}.jpg" alt=""><span><b>${D[k].t}</b><small>${D[k].d}</small></span></button>`).join('');
@@ -223,7 +228,7 @@ new ResizeObserver(()=>{if(PR.classList.contains('on'))enquadra()}).observe($('.
 
 // Endereços: #aba, #aba/pessoa/x, #aba/doc/x, #aba/par/x+y, #aba/lugar/x, #aba/fonte/n. O botão voltar fecha o que estiver aberto.
 let aba='';const nav=(t,k)=>{location.hash=`${aba}/${t}/${encodeURIComponent(k)}`},fecha=()=>{if(!PR.classList.contains('on'))return void(location.hash=aba);history.replaceState(null,'',`#${aba}/doc/${V.classList.contains('on')?cur.k:par[0]}`);rotear()};// da comparação, volta ao documento
-function barras(){document.body.dataset.aba=aba;const ve=(id,s)=>$(id).hidden=!s,leque=aba=='arvore'&&modo=='leque',galeria=aba=='documentos'&&!$('#documentos').classList.contains('rol');
+function barras(){document.body.dataset.aba=aba;titulo();const ve=(id,s)=>$(id).hidden=!s,leque=aba=='arvore'&&modo=='leque',galeria=aba=='documentos'&&!$('#documentos').classList.contains('rol');
  ve('#modo',aba=='arvore');ve('#ger',leque);ve('#anos',aba=='lugares');ve('#visao',aba=='documentos');ve('#fatos',aba=='tempo');ve('#baixar',aba=='historia'&&top==self);ve('#zoom',leque||galeria||aba=='tempo'||aba=='lugares');ve('#cheio',!$('#zoom').hidden);if(zg[aba])mostra(zg[aba])}
 const mostra=v=>$('#zoom output').textContent=Math.round(v*100)+'%';
 function rotear(){const [a,t,q]=decodeURIComponent(location.hash.slice(1)).split('/'),n=['arvore','documentos','tempo','lugares','historia'].includes(a)?a:'arvore';
@@ -232,7 +237,7 @@ function rotear(){const [a,t,q]=decodeURIComponent(location.hash.slice(1)).split
  if(t=='doc'&&D[q])doc(q);if(t=='par'){const c=C.find(c=>c[0]+'+'+c[2]==q);if(c)compara(c)}if(t=='pessoa'&&P[q]&&abre(q))pessoa(q);if(t=='lugar'&&L[q])lugar(q);if(t=='fonte'&&F[q])fonte(q);if(t=='conte')acrescentar()}
 addEventListener('hashchange',rotear);
 $$('#abas button').forEach(b=>b.onclick=()=>location.hash=b.dataset.a);$('#baixar button').onclick=()=>print();
-$$('#zoom button,#cheio button').forEach(b=>b.onclick=()=>{const z=+b.dataset.z;if(zg[aba])return zoomG(z);z?(aba=='lugares'?pL:pA).perto(z):aba=='lugares'?vaiMapa(1):cabeA(1)});
+$$('#zoom button,#cheio button').forEach(b=>b.onclick=()=>{const z=+b.dataset.z;if(zg[aba])return zoomG(z);z?(aba=='lugares'?pL:pA).perto(z):aba=='lugares'?vaiMapa(1):(poeRamo(''),cabeA(1))});
 document.addEventListener('click',e=>{const x=e.target.closest('[data-pessoa],[data-doc],[data-par],[data-lugar],[data-fonte],[data-fecha]');if(!x)return;const d=x.dataset;if(d.fecha!=null)return fecha();if(B.classList.contains('on'))fechaB();origem=d.doc&&$('img[src*=mini]',x);secao=d.pessoa&&!x.closest('#painel')?'vida':secao;d.pessoa?nav('pessoa',d.pessoa):d.doc?nav('doc',d.doc):d.par?nav('par',d.par):d.fonte?nav('fonte',d.fonte):nav('lugar',d.lugar)});
 let larguraAnt=innerWidth;addEventListener('resize',()=>{if(aba=='arvore'&&modo=='leque')cabeA();if(aba=='lugares'){cancelAnimationFrame(pL.q);vaiMapa();if(abertoL)centraL(abertoL,0)}});
 

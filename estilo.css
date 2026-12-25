@@ -57,6 +57,7 @@ body[data-aba=historia]{--bg:#fff}
 .lin{display:flex;gap:14px;align-items:center;width:100%;min-height:60px;padding:8px;border-radius:14px}
 button.lin:hover,button.lin[aria-selected=true]{background:#efefe7}
 .lin b{display:block;font-weight:500}.lin small{color:var(--soft);display:block;font-size:13px}
+.fora{opacity:.28}
 .irmao{padding-block:6px}.irmao small{line-height:1.45}
 .lin .i{margin-left:auto;color:var(--soft)}
 .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:italic 17px var(--serif);background:var(--c,#e2e9e3);color:#3d5148;flex:none}
