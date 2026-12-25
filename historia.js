@@ -144,6 +144,11 @@ var CASAL=[
  ]
 ];
 var IRMAOS={
+ "jussara": [
+  [
+   "Josi"
+  ]
+ ],
  "vanderlei": [
   [
    "Wilson"
