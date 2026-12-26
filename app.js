@@ -21,7 +21,9 @@ for(const k in P){const p=P[k];p.vida=VIDA.filter(t=>t[5].includes(k));p.fatos=O
  p.fontes=[...new Set(citadas([...p.vida.map(t=>t[3]),...p.fatos.map(f=>f[1]),p.a||'',BIO[k]||'',...irmaos(k).map(i=>i[2]||''),...Object.keys(PAIS).filter(f=>PAIS[f].includes(k)).flatMap(f=>filhosDe(k,f)).map(i=>i[2]||'')].join(' ')))].sort((a,b)=>a-b)}
 
 // Leque: posição de cada antepassado
-const COR=[[205,185,143],[168,202,160],[166,192,205],[214,176,176]];// Rezende, Krüger, Vitorio, Knaak
+const COR=[[205,185,143],[168,202,160],[166,192,205],[214,176,176]];
+// Cada cor é o lado de um avô. O nome dele vai junto do sobrenome, porque nem todo parente conhece os sobrenomes dos outros lados.
+const LADOS=[['homero','Rezende'],['olinda','Krüger'],['jose','Vitorio'],['angelina','Knaak']],ladoDe=v=>'Lado de '+prim(nome(LADOS[v][0])),ladoCom=v=>`${ladoDe(v)} (${LADOS[v][1]})`;
 // A árvore parte dos pais de quem olha. EU é o nome tocado em "Quem é você?" e BASE, quem dos irmãos está na linha direta ('leonardo' é a completa).
 // Filho de um desses irmãos (VIA) tem dois lados: '_via', que sobe por BASE, e '_par', o outro, que fica aberto para a pessoa contar.
 // A resposta fica só no aparelho, como 'vanderlei|Wilson' ou 'vanderlei|Ravi|Jane'. 'vista' abre a completa nesta visita, sem perder a escolha.
@@ -100,9 +102,9 @@ const docsDoRamo=()=>docs.filter(d=>algum(DOCDE[d]||[]));
 const fila=k=>{const d=docsDoRamo();return d.includes(k)?d:docs};
 const CAPDE=H.map(([c])=>[/Rezende/,/Krüger/,/Vitorio/,/Knaak|Ahnert|Queiroz/].flatMap((x,i)=>x.test(c)?[i]:[])),capDoRamo=i=>!CAPDE[i].length||(ramo===''||CAPDE[i].includes(+ramo))&&(completa||$$(`#cap${i} [data-pessoa]`).some(x=>pos[x.dataset.pessoa]));
 const TITULO=completa?'Nossa família':'Família de '+EU;
-{const rs=[3,1,2,0].filter(v=>Object.keys(pos).some(k=>pos[k].g&&RAMOS(k).includes(v)));$('#marca select').innerHTML=`<option value="">${completa?'Família toda':TITULO}</option>`+(rs.length>1?rs.map(v=>`<option value="${v}">${['Rezende','Krüger','Vitorio','Knaak'][v]}</option>`).join(''):'')+'<option value="quem">Quem é você?</option>'}
+{const rs=[3,1,2,0].filter(v=>Object.keys(pos).some(k=>pos[k].g&&RAMOS(k).includes(v)));$('#marca select').innerHTML=`<option value="">${completa?'Família toda':TITULO}</option>`+(rs.length>1?rs.map(v=>`<option value="${v}">${ladoCom(v)}</option>`).join(''):'')+'<option value="quem">Quem é você?</option>'}
 // O leque esmaece os outros ramos; o resto do site os esconde
-function filtra(){const e=$('#marca select');e.value=ramo;$('#marca span').textContent=ramo===''?TITULO:'Família '+e.selectedOptions[0].text;
+function filtra(){const e=$('#marca select');e.value=ramo;$('#marca span').textContent=ramo===''?TITULO:ladoDe(ramo);
  $$('.g[data-q]',GA).forEach(x=>x.classList.toggle('fora',!doRamo(x.dataset.q)));
  $$('#lista [data-q]').forEach(x=>x.hidden=!doRamo(x.dataset.q));$$('#lista section').forEach(x=>x.hidden=!$('[data-q]:not([hidden])',x));
  const ds=new Set(docsDoRamo());$$('#galeria [data-doc],#rol [data-doc]').forEach(x=>x.hidden=!ds.has(x.dataset.doc));$('#semdoc').hidden=ds.size;
@@ -111,8 +113,8 @@ function cabeA(an){if(modo!='leque')return;baseA=enquadrA(setores())[2];const q=
 const abreLeque=()=>{if(modo!='leque'){guarda('modo','leque');poeModo('leque');cabeA()}};
 const naArvore=k=>{if(!pos[k]){guarda('mostra',k);return recomeca(TODA)}if(!doRamo(k))poeRamo('');abreLeque();if(pos[k].g>geracoes)poeGer(GMAX);const e=$(`.g[data-k=${k}] .set`,GA);if(e)pA.vai(...enquadrA([e],baseA*2.4))};
 const poeGer=n=>{geracoes=+n;$$('.g[data-g]',GA).forEach(e=>e.style.display=e.dataset.g>geracoes?'none':'');$('#ger select').value=n;$('#ger span').textContent=conta(geracoes,'geração','gerações')};
-// A cor diz a família; o risco, que falta documento. Só entra na legenda o que está no leque.
-{const rs=[0,1,2,3].filter(v=>Object.keys(pos).some(k=>pos[k].g&&RAMOS(k).includes(v)));$('.legenda').innerHTML=rs.map(v=>`<span><i style="background:rgb(${COR[v]})"></i>${['Rezende','Krüger','Vitorio','Knaak'][v]}</span>`).join('')+(Object.values(pos).some(p=>p.prov)?'<span><i class="risco"></i>provável, falta documento</span>':'')}
+// A cor diz o lado da família; o risco, que falta documento. Só entra na legenda o que está no leque, e uma cor sozinha não precisa de nome.
+{const rs=[0,1,2,3].filter(v=>Object.keys(pos).some(k=>pos[k].g&&RAMOS(k).includes(v)));$('.legenda').innerHTML=(rs.length>1?rs:[]).map(v=>`<span><i style="background:rgb(${COR[v]})"></i>${ladoCom(v)}</span>`).join('')+(Object.values(pos).some(p=>p.prov)?'<span><i class="risco"></i>provável, falta documento</span>':'')}
 const dica=$('#dica');GA.addEventListener('pointermove',e=>{const g=e.target.closest('.g[data-n]');dica.style.opacity=g&&e.pointerType=='mouse'?1:0;if(g){dica.textContent=g.dataset.n;dica.style.left=e.clientX+'px';dica.style.top=e.clientY+'px'}});GA.addEventListener('pointerleave',()=>dica.style.opacity=0);
 // Lista
 {const t=['','Pais','Avós','Bisavós','Trisavós','Tetravós','Pentavós','Hexavós'];$('#lista>div').innerHTML=t.map((n,g)=>g&&g<=GMAX?`<section><h2>${n}</h2>${Object.keys(pos).filter(k=>pos[k].g==g).map(k=>`<div data-q="${k}">${linha(k,pos[k].prov?'provável':'')}</div>`).join('')}</section>`:'').join('')}
@@ -293,13 +295,15 @@ poeGer(lembra('geracoes','')||GMAX);poeModo(modo);filtra();rotear();
 const QM=$('#quem'),grupos=Object.keys(PAIS).filter(k=>POS[k]?.g<4&&PAIS[k].every(Boolean)).sort((a,b)=>POS[a].g-POS[b].g||POS[b].ramo-POS[a].ramo);
 // Quem já morreu não responde "sou eu": fica à parte, para os descendentes. Quem morreu criança não aparece.
 const crianca=a=>{const m=/(\d{4})–(\d{4})/.exec(a||'');return m&&m[2]-m[1]<15};
-const grupo=(k,vivos)=>{const ns=[[nome(k),vivo(k)],...irmaos(k).filter(i=>!i[3]&&!/^Menin/.test(i[0])&&!crianca(i[1])).map(i=>[i[0],!i[1]&&!i[2]&&!FALECIDOS.includes(i[0])])].filter(n=>n[1]==vivos);return ns.length?`<section><h2>Filhos de ${PAIS[k].map(q=>prim(nome(q))).join(' e ')}</h2><div>${ns.map(([n])=>`<button data-eu="${k}|${prim(n)}" style="--c:${cor(k,.45)}">${n}</button>`).join('')}</div></section>`:''};
-const primos=k=>SOBRINHOS.filter(s=>s[0]==k).map(([,pai,,par,fs])=>`<section><h2>Filhos de ${juntas([pai,par].filter(Boolean))}</h2><div>${fs.map(f=>`<button data-eu="${k}|${f}|${pai}" style="--c:${cor(k,.45)}">${f}</button>`).join('')}</div></section>`).join('');
-$('#nomes').innerHTML=grupos.map(k=>grupo(k,true)+primos(k)).join('')+`<details><summary>Quem já faleceu e gerações mais antigas${ic('baixo')}</summary>${grupos.map(k=>grupo(k,false)).join('')}</details>`;
+// Ordem alfabética: ninguém vem antes por ser de um ramo ou de outro.
+const gentes=grupos.flatMap(k=>[[nome(k),vivo(k)],...irmaos(k).filter(i=>!i[3]&&!/^Menin/.test(i[0])&&!crianca(i[1])).map(i=>[i[0],!i[1]&&!i[2]&&!FALECIDOS.includes(i[0])])].map(([n,v])=>({n,v,eu:`${k}|${prim(n)}`,de:PAIS[k].map(q=>prim(nome(q)))})))
+ .concat(SOBRINHOS.flatMap(([k,pai,,par,fs])=>fs.map(n=>({n,v:true,eu:`${k}|${n}|${pai}`,de:[pai,par].filter(Boolean)})))).sort((a,b)=>a.n.localeCompare(b.n,'pt'));
+const nomes=v=>`<div class="nomes">${gentes.filter(g=>g.v==v).map(g=>`<button data-eu="${g.eu}"><b>${g.n}</b><small>de ${juntas(g.de)}</small></button>`).join('')}</div>`;
+$('#nomes').innerHTML=nomes(true)+`<details><summary>Quem já faleceu e gerações mais antigas${ic('baixo')}</summary>${nomes(false)}</details>`;
 $('#falta').innerHTML=entrar();
 function pergunta(){QM.hidden=false;$('.x',QM).hidden=!aparelho();QM.scrollTop=0;$('h1',QM).focus()}
-$('input',QM).oninput=e=>{const q=lim(e.target.value.trim());$$('[data-eu]',$('#nomes')).forEach(b=>b.hidden=!lim(b.textContent).includes(q));$$('section',$('#nomes')).forEach(x=>x.hidden=!$('[data-eu]:not([hidden])',x));const d=$('details',QM);d.open=!!q;d.hidden=!$('section:not([hidden])',d);$('.vazio',QM).hidden=!!$('section:not([hidden])',$('#nomes'))};
-QM.onclick=e=>{const b=e.target.closest('[data-eu]');if(e.target.closest('.x')){QM.hidden=true;$('#marca select').focus()}if(!b)return;aparelho(b.dataset.eu);history.replaceState(null,'','#arvore');recomeca()};
+$('input',QM).oninput=e=>{const q=lim(e.target.value.trim());$$('[data-eu]',$('#nomes')).forEach(b=>b.hidden=!lim($('b',b).textContent).includes(q));const d=$('details',QM);d.open=!!q;d.hidden=!$('[data-eu]:not([hidden])',d);$('.vazio',QM).hidden=!!$('[data-eu]:not([hidden])',$('#nomes'))};
+QM.onclick=e=>{if(e.target.closest('[data-falta]'))$('#falta').scrollIntoView({behavior:calmo?'auto':'smooth',block:'center'});const b=e.target.closest('[data-eu]');if(e.target.closest('.x')){QM.hidden=true;$('#marca select').focus()}if(!b)return;aparelho(b.dataset.eu);history.replaceState(null,'','#arvore');recomeca()};
 QM.onkeydown=e=>{e.stopPropagation();if(e.key=='Escape'&&aparelho())QM.hidden=true};
 // Quem chega por um link que já aponta algo vê primeiro o que lhe mandaram
 if(!aparelho()&&!location.hash.includes('/'))pergunta();
