@@ -168,6 +168,8 @@ sup{font:500 11px/1 Inter,sans-serif;vertical-align:super;white-space:nowrap}
 #visor .pe{grid-row:3;grid-column:1;container-type:inline-size;min-width:0}#visor .pe>div{height:100%;display:grid;grid-template-columns:minmax(var(--z),1fr) minmax(0,auto) minmax(var(--z),1fr);--z:150px;align-items:center;padding:0 32px;gap:20px}
 @container(max-width:760px){#visor .pe>div{--z:140px;gap:12px}#visor .pe b{font-size:19px}}
 #visor .pe .nome{grid-column:2;text-align:center;min-width:0}#visor .pe b{font:italic 400 25px/1.25 var(--serif);display:block}
+/* A explicação aberta já traz o título e a fonte */
+#visor:not(.so) .pe .nome{visibility:hidden}
 #visor .pe small{color:#a6a99f;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #visor .pe .z{justify-self:end;display:flex;align-items:center;background:#2a2b27;border-radius:24px}#visor .z [data-z='0']{width:52px!important}#visor .z button{width:44px;height:44px;display:grid;place-items:center}#visor .z output{text-align:center;font-variant-numeric:tabular-nums}
 #visor aside{width:calc(var(--p) - 16px);transition:opacity .25s,visibility .25s;grid-row:2/4;grid-column:2;background:#1e1f1b;border-radius:22px;margin:0 16px 16px 0;overflow:auto;padding:26px 24px 36px;overscroll-behavior:contain;color:#d9dad2}
@@ -211,7 +213,7 @@ sup{font:500 11px/1 Inter,sans-serif;vertical-align:super;white-space:nowrap}
  #galeria{grid-template-columns:repeat(auto-fill,minmax(calc(150px*var(--g)),1fr));gap:38px 20px}
  #linha li,#linha .curto{grid-template-columns:1px minmax(0,1fr);gap:0 22px;padding-bottom:46px}#linha .fio,#linha .curto .fio{grid-row:1/4;margin-bottom:-46px}#linha h2{font-size:28px}#linha .ano{text-align:left;font-size:30px;grid-column:2;margin-bottom:10px}#linha .img{grid-column:2;max-width:320px;margin-bottom:16px}#linha .tx{grid-column:2}
  #trilho{display:none}#texto{font-size:18.5px}
- #visor,#visor.so{grid-template-columns:minmax(0,1fr);grid-template-rows:60px 44dvh auto 1fr}#visor .topo{padding:0 10px 0 18px}#visor .pe>div{display:flex;padding:10px 14px}#visor .pe .nome{flex:1}#visor .pe b{font-size:18px}#visor aside{width:auto;grid-row:4;grid-column:1;margin:0;border-radius:22px 22px 0 0}#visor.so{grid-template-rows:60px minmax(0,1fr) auto 0}#visor.so aside{display:none}
+ #visor,#visor.so{grid-template-columns:minmax(0,1fr);grid-template-rows:60px 44dvh auto 1fr}#visor .topo{padding:0 10px 0 18px}#visor .pe>div{display:flex;padding:10px 14px}#visor .pe .nome{flex:1}#visor:not(.so) .pe .nome{display:none}#visor:not(.so) .pe>div{justify-content:center}#visor .pe b{font-size:18px}#visor aside{width:auto;grid-row:4;grid-column:1;margin:0;border-radius:22px 22px 0 0}#visor.so{grid-template-rows:60px minmax(0,1fr) auto 0}#visor.so aside{display:none}
  #par{grid-template-columns:minmax(0,1fr);grid-template-rows:60px repeat(2,minmax(0,1fr)) auto}#par .topo{padding:0 10px 0 18px}#par .lado{padding:0 10px 6px}.lado b{font-size:17px}.lado>button{padding-top:7px}#par p{font-size:16.5px;padding:8px 18px 18px}
  .seta{top:auto;bottom:10px}
 }
