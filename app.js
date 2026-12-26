@@ -22,8 +22,7 @@ for(const k in P){const p=P[k];p.vida=VIDA.filter(t=>t[5].includes(k));p.fatos=O
 
 // Leque: posição de cada antepassado
 const COR=[[205,185,143],[168,202,160],[166,192,205],[214,176,176]];
-// Cada cor é o lado de um avô. O nome dele vai junto do sobrenome, porque nem todo parente conhece os sobrenomes dos outros lados.
-const LADOS=[['homero','Rezende'],['olinda','Krüger'],['jose','Vitorio'],['angelina','Knaak']],ladoDe=v=>'Lado de '+prim(nome(LADOS[v][0])),ladoCom=v=>`${ladoDe(v)} (${LADOS[v][1]})`;
+const RAMO=['Rezende','Krüger','Vitorio','Knaak'];
 // A árvore parte dos pais de quem olha. EU é o nome tocado em "Quem é você?" e BASE, quem dos irmãos está na linha direta ('leonardo' é a completa).
 // Filho de um desses irmãos (VIA) tem dois lados: '_via', que sobe por BASE, e '_par', o outro, que fica aberto para a pessoa contar.
 // A resposta fica só no aparelho, como 'vanderlei|Wilson' ou 'vanderlei|Ravi|Jane'. 'vista' abre a completa nesta visita, sem perder a escolha.
@@ -102,9 +101,9 @@ const docsDoRamo=()=>docs.filter(d=>algum(DOCDE[d]||[]));
 const fila=k=>{const d=docsDoRamo();return d.includes(k)?d:docs};
 const CAPDE=H.map(([c])=>[/Rezende/,/Krüger/,/Vitorio/,/Knaak|Ahnert|Queiroz/].flatMap((x,i)=>x.test(c)?[i]:[])),capDoRamo=i=>!CAPDE[i].length||(ramo===''||CAPDE[i].includes(+ramo))&&(completa||$$(`#cap${i} [data-pessoa]`).some(x=>pos[x.dataset.pessoa]));
 const TITULO=completa?'Nossa família':'Família de '+EU;
-{const rs=[3,1,2,0].filter(v=>Object.keys(pos).some(k=>pos[k].g&&RAMOS(k).includes(v)));$('#marca select').innerHTML=`<option value="">${completa?'Família toda':TITULO}</option>`+(rs.length>1?rs.map(v=>`<option value="${v}">${ladoCom(v)}</option>`).join(''):'')+'<option value="quem">Quem é você?</option>'}
+{const rs=[3,1,2,0].filter(v=>Object.keys(pos).some(k=>pos[k].g&&RAMOS(k).includes(v)));$('#marca select').innerHTML=`<option value="">${completa?'Família toda':TITULO}</option>`+(rs.length>1?rs.map(v=>`<option value="${v}">${RAMO[v]}</option>`).join(''):'')+'<option value="quem">Quem é você?</option>'}
 // O leque esmaece os outros ramos; o resto do site os esconde
-function filtra(){const e=$('#marca select');e.value=ramo;$('#marca span').textContent=ramo===''?TITULO:ladoDe(ramo);
+function filtra(){const e=$('#marca select');e.value=ramo;$('#marca span').textContent=ramo===''?TITULO:'Família '+RAMO[ramo];
  $$('.g[data-q]',GA).forEach(x=>x.classList.toggle('fora',!doRamo(x.dataset.q)));
  $$('#lista [data-q]').forEach(x=>x.hidden=!doRamo(x.dataset.q));$$('#lista section').forEach(x=>x.hidden=!$('[data-q]:not([hidden])',x));
  const ds=new Set(docsDoRamo());$$('#galeria [data-doc],#rol [data-doc]').forEach(x=>x.hidden=!ds.has(x.dataset.doc));$('#semdoc').hidden=ds.size;
@@ -113,8 +112,8 @@ function cabeA(an){if(modo!='leque')return;baseA=enquadrA(setores())[2];const q=
 const abreLeque=()=>{if(modo!='leque'){guarda('modo','leque');poeModo('leque');cabeA()}};
 const naArvore=k=>{if(!pos[k]){guarda('mostra',k);return recomeca(TODA)}if(!doRamo(k))poeRamo('');abreLeque();if(pos[k].g>geracoes)poeGer(GMAX);const e=$(`.g[data-k=${k}] .set`,GA);if(e)pA.vai(...enquadrA([e],baseA*2.4))};
 const poeGer=n=>{geracoes=+n;$$('.g[data-g]',GA).forEach(e=>e.style.display=e.dataset.g>geracoes?'none':'');$('#ger select').value=n;$('#ger span').textContent=conta(geracoes,'geração','gerações')};
-// A cor diz o lado da família; o risco, que falta documento. Só entra na legenda o que está no leque, e uma cor sozinha não precisa de nome.
-{const rs=[0,1,2,3].filter(v=>Object.keys(pos).some(k=>pos[k].g&&RAMOS(k).includes(v)));$('.legenda').innerHTML=(rs.length>1?rs:[]).map(v=>`<span><i style="background:rgb(${COR[v]})"></i>${ladoCom(v)}</span>`).join('')+(Object.values(pos).some(p=>p.prov)?'<span><i class="risco"></i>provável, falta documento</span>':'')}
+// A cor diz a família; o risco, que falta documento. Só entra na legenda o que está no leque, e uma cor sozinha não precisa de nome.
+{const rs=[0,1,2,3].filter(v=>Object.keys(pos).some(k=>pos[k].g&&RAMOS(k).includes(v)));$('.legenda').innerHTML=(rs.length>1?rs:[]).map(v=>`<span><i style="background:rgb(${COR[v]})"></i>${RAMO[v]}</span>`).join('')+(Object.values(pos).some(p=>p.prov)?'<span><i class="risco"></i>provável, falta documento</span>':'')}
 const dica=$('#dica');GA.addEventListener('pointermove',e=>{const g=e.target.closest('.g[data-n]');dica.style.opacity=g&&e.pointerType=='mouse'?1:0;if(g){dica.textContent=g.dataset.n;dica.style.left=e.clientX+'px';dica.style.top=e.clientY+'px'}});GA.addEventListener('pointerleave',()=>dica.style.opacity=0);
 // Lista
 {const t=['','Pais','Avós','Bisavós','Trisavós','Tetravós','Pentavós','Hexavós'];$('#lista>div').innerHTML=t.map((n,g)=>g&&g<=GMAX?`<section><h2>${n}</h2>${Object.keys(pos).filter(k=>pos[k].g==g).map(k=>`<div data-q="${k}">${linha(k,pos[k].prov?'provável':'')}</div>`).join('')}</section>`:'').join('')}
